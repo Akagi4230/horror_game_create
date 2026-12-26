@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>夜間守則</title>
+<meta name="description" content="第一人稱 3D 恐怖逃脫遊戲，中英文雙語。生物所研究生被派到深山研究所，前身是廢棄高中與出過事的國家禁物保管所，沒遵守夜間守則，做實驗做到半夜。六區大地圖：教學大樓、地下標本庫、國家禁物庫、日軍坑道、戶外校園，以及傳說中最可怕的未開放區域。十六種怪物各有規則，包括蠟像、鬼娃娃、殭屍學長、異形教官、裂口女、飛蛾人、紅衣新娘與百鬼夜行，附怪物圖鑑、片頭動畫、多欄位存檔、會反噬的 SCP 道具與台灣彩蛋。支援鍵盤滑鼠與手機。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+<main id="stage">
+  <canvas id="view" aria-label="遊戲畫面"></canvas>
+  <div id="fear" class="fx"></div><div id="static" class="fx noise"></div><div id="slits" class="fx" hidden></div><div id="grain" class="fx noise"></div>
+  <div id="lidA" class="lid"></div><div id="lidB" class="lid"></div><div id="black" class="fx"></div>
+
+  <div id="hud" hidden>
+    <p id="goal"></p><p id="zone"></p><p id="toast" role="status" hidden></p><i id="dot"></i>
+    <div id="mid"><p id="act"></p><span id="ringB"><i id="ring"></i></span></div>
+    <p id="say" role="status"></p>
+    <div id="bars">
+      <label><b data-en="Blink">眨眼</b><span><i id="v-blink"></i></span></label><label><b data-en="Stamina">體力</b><span><i id="v-stam"></i></span></label>
+      <label><b data-en="Breath">氣息</b><span><i id="v-air"></i></span></label><label><b data-en="Battery">電池</b><span><i id="v-batt"></i></span></label><label><b data-en="Noise">聲響</b><span><i id="v-noise" class="n"></i></span></label>
+      <p id="inv"></p>
+    </div>
+  </div>
+  <div id="map" hidden><canvas id="mapC" width="990" height="690"></canvas></div>
+  <div id="stick"><i id="knob"></i></div>
+  <div id="pads" hidden>
+    <button id="t-pause" data-en="Pause">暫停</button><button id="t-map" data-en="Map">地圖</button>
+    <button id="t-light" data-en="Light">燈</button><button id="t-throw" data-en="Throw">丟</button><button id="t-blink" data-en="Blink">眨眼</button><button id="t-breath" data-en="Breath">憋氣</button><button id="t-eat" data-en="Eat">吃</button><button id="t-crouch" data-en="Crouch" aria-pressed="false">蹲</button><button id="t-use" data-en="Use">使用</button>
+  </div>
+
+  <section id="lang" class="screen solid mid"><div class="gate"><svg class="emblem" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="92" fill="none" stroke="currentColor" stroke-width="5"/><circle cx="100" cy="100" r="80" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M34 132 74 74l20 28 18-24 54 54" fill="none" stroke="currentColor" stroke-width="6" stroke-linejoin="miter"/><path d="M52 146h96" stroke="currentColor" stroke-width="4"/><path d="M100 28v40M88 28h24M90 68h20l-5 14h-10z" fill="none" stroke="currentColor" stroke-width="4"/><ellipse cx="100" cy="116" rx="22" ry="11" fill="#0b0a09" stroke="currentColor" stroke-width="4"/><circle cx="100" cy="116" r="5" fill="#b3261e"/></svg><p id="load" role="status">載入中</p><div id="langB" hidden><p class="note">建議戴耳機。含突然的巨響、閃爍與驚嚇畫面。<br>Headphones recommended. Contains sudden loud sounds, flashing and jump scares.</p><div class="row"><button data-lang="zh" aria-pressed="false">中文</button><button data-lang="en" aria-pressed="false">English</button></div></div></div></section>
+  <section id="cut" class="screen clear" hidden>
+    <div id="cutLogo" class="cutL" hidden><svg class="emblem" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="92" fill="none" stroke="currentColor" stroke-width="5"/><circle cx="100" cy="100" r="80" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M34 132 74 74l20 28 18-24 54 54" fill="none" stroke="currentColor" stroke-width="6" stroke-linejoin="miter"/><path d="M52 146h96" stroke="currentColor" stroke-width="4"/><path d="M100 28v40M88 28h24M90 68h20l-5 14h-10z" fill="none" stroke="currentColor" stroke-width="4"/><ellipse cx="100" cy="116" rx="22" ry="11" fill="#0b0a09" stroke="currentColor" stroke-width="4"/><circle cx="100" cy="116" r="5" fill="#b3261e"/></svg><strong data-en="WULING INSTITUTE OF BIOLOGY">霧嶺生物研究所</strong></div>
+    <div id="cutTitle" class="cutT" hidden><strong class="word" aria-label="夜間守則"><span>夜</span><span>間</span><span>守</span><span>則</span></strong><em>NIGHT RULES</em></div>
+    <p id="cutCap"></p><p id="cutSkip" data-en="Click or press Space to skip">點一下或按空白鍵跳過</p>
+  </section>
+  <section id="title" class="screen" hidden>
+    <div class="col">
+      <h1 aria-label="夜間守則 Night Rules"><span class="word" aria-hidden="true"><span>夜</span><span>間</span><span>守</span><span>則</span></span><em aria-hidden="true">NIGHT RULES</em></h1>
+      <p class="lead" data-en="You are a biology grad student, sent at short notice to an institute deep in the mountains. It was a high school, then a state vault for forbidden objects, until something went wrong. The rules say no experiments after eleven. It is 1:47 a.m.">你是生科所的研究生，臨時被派到深山裡的研究所支援計畫。這裡原本是一所高中，廢校後存放過國家禁物，出事以後才改做生物研究。守則說十一點後停止實驗，現在是凌晨一點四十七分。</p>
+      <div id="menu">
+        <div class="row"><button id="b-cont" class="main" hidden>繼續</button><button id="b-new" data-en="New game" class="main">開始新遊戲</button><button id="b-load" data-en="Load">讀取存檔</button><button id="b-dex" data-en="Field guide">怪物圖鑑</button></div>
+        <div class="row"><div class="seg" role="group" aria-label="難度 Difficulty"><button data-d="easy" aria-pressed="false" data-en="Easy">簡單</button><button data-d="normal" aria-pressed="true" data-en="Normal">標準</button><button data-d="hard" aria-pressed="false" data-en="Hard">困難</button></div><div class="seg" role="group" aria-label="語言 Language"><button data-lang="zh" aria-pressed="false">中文</button><button data-lang="en" aria-pressed="false">English</button></div></div>
+        <div class="row low"><button id="b-help" data-en="Controls" aria-expanded="false" aria-controls="how">操作說明</button><button id="b-intro" data-en="Watch intro">重看片頭</button><button id="b-cred" data-en="Credits" aria-expanded="false" aria-controls="cred">致謝與授權</button></div>
+        <div id="how" hidden>
+          <dl class="pc"><dt>W A S D</dt><dd data-en="Move">移動</dd><dt data-en="Mouse">滑鼠</dt><dd data-en="Look">轉頭</dd><dt>Shift</dt><dd data-en="Run, loud">跑步，很吵</dd><dt>C</dt><dd data-en="Crouch, near silent">蹲下，幾乎無聲</dd><dt data-en="E / left click">E 或左鍵</dt><dd data-en="Interact">互動</dd><dt data-en="Space">空白鍵</dt><dd data-en="Blink">主動眨眼</dd><dt>Q</dt><dd data-en="Hold breath">憋氣</dd><dt>F</dt><dd data-en="Flashlight">手電筒</dd><dt data-en="G / right click">G 或右鍵</dt><dd data-en="Throw">丟東西</dd><dt>R</dt><dd data-en="Eat a suncake">吃太陽餅</dd><dt>M</dt><dd data-en="Map">地圖</dd><dt data-en="P / Esc">P 或 Esc</dt><dd data-en="Pause, save">暫停、存檔</dd></dl>
+          <dl class="mo"><dt data-en="Drag left">左側拖曳</dt><dd data-en="Move, push far to run">移動，推到底是跑步</dd><dt data-en="Drag right">右側拖曳</dt><dd data-en="Look">轉頭</dd><dt data-en="Buttons">按鈕</dt><dd data-en="Use, crouch, blink, breath, throw, eat, light">使用、蹲、眨眼、憋氣、丟、吃、燈</dd></dl>
+        </div>
+        <div id="cred" hidden><div id="credB"></div></div>
+      </div>
+    </div>
+  </section>
+  <section id="busy" class="screen solid" hidden><p id="busyT">載入中</p></section>
+  <section id="ask" class="screen dim" hidden><div id="askBox"><p id="askQ"></p><span id="askT"><i></i></span><div id="askB"></div></div></section>
+  <section id="doc" class="screen dim" hidden><article><h2 id="docH"></h2><p id="docM"></p><div id="docB"></div><button id="b-doc" data-en="Put away">收起</button></article></section>
+  <section id="pad" class="screen dim" hidden><div id="padBox"><output id="padO"></output><div id="padK"></div></div></section>
+  <section id="dex" class="screen clear" hidden><div class="dexP"><div class="dexH"><h2 data-en="Field guide">怪物圖鑑</h2><span id="dexC"></span></div><div id="dexL"></div><div class="dexT"><h3 id="dexN"></h3><p id="dexO"></p><p id="dexD"></p><p id="dexR"></p></div><button id="b-dexx" data-en="Back">返回</button></div></section>
+  <section id="slots" class="screen dim" hidden><div class="col"><h2 id="slotH"></h2><p id="slotN" role="status"></p><div id="slotL"></div><button id="b-sx" data-en="Back">返回</button></div></section>
+  <section id="pause" class="screen dim" hidden><div class="col">
+    <h2 data-en="Paused">暫停</h2>
+    <div class="row"><button id="b-res" data-en="Resume" class="main">繼續遊戲</button><button id="b-save" data-en="Save">儲存進度</button><button id="b-pload" data-en="Load">讀取存檔</button><button id="b-pdex" data-en="Field guide">怪物圖鑑</button><button id="b-quit" data-en="Quit to title">回到標題</button></div>
+    <p id="saveN" class="note" hidden data-en="Too dangerous to save right now, or the engine is warming up.">附近有危險，或正在熱車，現在不能存檔。</p>
+    <div class="opts"><label for="o-sens" data-en="Look sensitivity">視角靈敏度</label><input id="o-sens" type="range" min=".3" max="2.5" step=".05"><label for="o-vol" data-en="Volume">音量</label><input id="o-vol" type="range" min="0" max="1" step=".02"><label for="o-bright" data-en="Brightness">亮度</label><input id="o-bright" type="range" min=".6" max="2.2" step=".05"></div>
+    <div class="seg" role="group" aria-label="語言 Language"><button data-lang="zh" aria-pressed="false">中文</button><button data-lang="en" aria-pressed="false">English</button></div>
+    <h3 data-en="Documents found">已找到的文件</h3><p id="noDocs" data-en="No documents yet.">還沒有找到文件。</p><div id="docs"></div>
+  </div></section>
+  <section id="dead" class="screen solid red" hidden><div class="col"><h2 id="deadT"></h2><p id="deadH"></p><div class="row"><button id="b-retry" data-en="Retry from autosave" class="main">從自動存檔重來</button><button id="b-dl" data-en="Load another save">讀取其他存檔</button><button id="b-dt" data-en="Quit to title">回到標題</button></div></div></section>
+  <section id="end" class="screen solid light" hidden><div class="col"><h2 id="endH"></h2><p id="endT"></p><p id="endS"></p><div class="row"><button id="b-et" data-en="Back to title" class="main">回到標題</button></div></div></section>
+</main>
+<script src="lib/three.min.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/world.js"></script>
+<script src="js/sculpt.js"></script>
+<script src="js/looks.js"></script>
+<script src="js/yard.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/monsters.js"></script>
+<script src="js/items.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/cutscene.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>

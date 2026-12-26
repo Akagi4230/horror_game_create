@@ -1,0 +1,47 @@
+# 夜間守則 Night Rules
+
+第一人稱 3D 恐怖逃脫遊戲，用瀏覽器就能玩，支援電腦與手機，中文／英文。
+
+你是生科所的研究生，臨時被派到深山裡的研究所。這裡原本是一所高中，廢校後存放過國家禁物，出事以後才改做生物研究。守則說十一點後停止實驗，現在是凌晨一點四十七分。
+
+A first-person 3D horror escape game that runs in the browser, on desktop and mobile, in Chinese and English.
+
+建議戴耳機。含突然的巨響、閃爍與驚嚇畫面。
+Headphones recommended. Contains sudden loud sounds, flashing and jump scares.
+
+## 操作 Controls
+
+| 按鍵 Key | 動作 Action |
+| --- | --- |
+| W A S D | 移動 Move |
+| 滑鼠 Mouse | 轉頭 Look |
+| Shift | 跑步 Run |
+| C | 蹲下 Crouch |
+| E / 左鍵 Left click | 互動 Interact |
+| 空白鍵 Space | 眨眼 Blink |
+| Q | 憋氣 Hold breath |
+| F | 手電筒 Flashlight |
+| G / 右鍵 Right click | 丟東西 Throw |
+| R | 吃太陽餅 Eat a suncake |
+| M | 地圖 Map |
+| P / Esc | 暫停、存檔 Pause, save |
+
+手機用螢幕上的按鈕。On mobile, use the on-screen buttons.
+
+## 在自己的電腦執行 Run locally
+
+不需要安裝或編譯。在這個資料夾執行 `python3 -m http.server`，再用瀏覽器打開 `http://localhost:8000`。
+
+No build step. Run `python3 -m http.server` in this folder and open `http://localhost:8000`.
+
+## 授權 License
+
+本遊戲依 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) 釋出，因為部分設定改編自 SCP Wiki。
+This game is released under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) because parts of it adapt ideas from the SCP Wiki:
+
+- [SCP-914 "The Clockworks"](https://scp-wiki.wikidot.com/scp-914) by Dr Gears
+- [SCP-294 "The Coffee Machine"](https://scp-wiki.wikidot.com/scp-294) by Arcibi
+- [SCP-173 "The Sculpture"](https://scp-wiki.wikidot.com/scp-173) by Moto42 (rule only, original design)
+
+3D 使用 [three.js](https://threejs.org/) r128（MIT，見 `lib/three-LICENSE.txt`）。
+霧嶺高中、霧嶺生物研究所與所有人物皆為虛構。All places and characters are fictional.
