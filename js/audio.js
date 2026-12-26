@@ -85,5 +85,14 @@ Object.assign(Sound, {
   engine(src) { this.tone({ f: 46, f2: 88, type: 'sawtooth', vib: 13, vd: .2, d: 3.4, a: .1, v: .3, src }); this.burst({ f: 300, d: 3, v: .4, src }); },
   kick(src) { this.burst({ f: 500, d: .2, v: .8, src }); this.tone({ f: 60, f2: 42, type: 'sawtooth', vib: 14, vd: .3, d: .7, v: .3, src }); },
   eat() { for (let i = 0; i < 4; i++) this.burst({ f: 1100 + Math.random() * 800, type: 'bandpass', d: .07, v: .35, delay: i * .15 }); },
-  shot(src) { this.burst({ f: 3000, f2: 90, d: .7, v: 2.2, src }); }
+  shot(src) { this.burst({ f: 3000, f2: 90, d: .7, v: 2.2, src }); },
+  splash(src, v = 1) { this.burst({ f: 900, f2: 380, type: 'bandpass', q: 1.2, d: .28, a: .04, v: .55 * v, src }); this.burst({ f: 2600, type: 'bandpass', d: .16, v: .22 * v, delay: .05, src }); },
+  valve(src) { for (let i = 0; i < 9; i++) this.tone({ f: 420 + (i % 3) * 60, f2: 300, type: 'sawtooth', vib: 17, vd: .06, d: .3, a: .08, v: .07, delay: i * .42, src }); },
+  drain() { this.tone({ f: 96, f2: 40, type: 'sine', vib: 7, vd: .3, d: 3.6, a: .5, v: .5 }); this.burst({ f: 700, f2: 160, type: 'bandpass', d: 4, a: .6, v: .8 }); },
+  bang(src) { this.burst({ f: 3600, f2: 500, d: .08, v: 1.5, src }); },
+  salt() { for (let i = 0; i < 9; i++) this.burst({ f: 5200 + Math.random() * 2000, type: 'bandpass', d: .05, v: .3, delay: i * .025 }); },
+  spray() { this.burst({ f: 3400, f2: 1500, type: 'bandpass', q: .6, d: 1.5, a: .05, v: 1.1 }); },
+  cry(src) { for (let i = 0; i < 3; i++) this.tone({ f: 610 + Math.random() * 60, f2: 430, type: 'sawtooth', vib: 8, vd: .05, d: .55, a: .1, v: .09, delay: i * .7, src }); },
+  moan(src) { for (const f of [104, 131, 156]) this.tone({ f, f2: f * .8, type: 'sawtooth', vib: 5, vd: .04, d: 1.7, a: .4, v: .12, src }); },
+  buzz(src) { this.tone({ f: 120, type: 'sawtooth', d: .8, a: .02, v: .07, src }); this.burst({ f: 6400, type: 'highpass', d: .3, v: .12, src }); }
 });

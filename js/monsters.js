@@ -21,7 +21,7 @@ class Mob {
     let gx, gz;
     if (d < 14 && this.clearLine(tx, tz)) { gx = tx; gz = tz; }
     else {
-      const t = this.reach(tx, tz); if (!t) return 'no'; const key = t[1] * W + t[0] + this.w.version * 5000; if (key !== this.dt) { this.dt = key; this.flood(t[0], t[1]); }
+      const t = this.reach(tx, tz); if (!t) return 'no'; const key = t[1] * W + t[0] + this.w.version * 20000; if (key !== this.dt) { this.dt = key; this.flood(t[0], t[1]); }
       const [i, j] = this.tile(), c = this.dist[j * W + i]; if (c < 0) return 'no'; if (c === 0) { gx = d < 1.7 ? tx : (t[0] + .5) * T; gz = d < 1.7 ? tz : (t[1] + .5) * T; if (Math.hypot(gx - this.x, gz - this.z) < .2) return 'there'; }
       else { let n = null; for (const [a, b] of DIRS) if (this.dist[(j + b) * W + i + a] === c - 1) { n = [i + a, j + b]; break; } if (!n) return 'no';
         const cx = (i + .5) * T, cz = (j + .5) * T; gx = (n[0] + .5) * T; gz = (n[1] + .5) * T; const lat = n[0] !== i ? Math.abs(this.z - cz) : Math.abs(this.x - cx); if (lat > .3) { if (n[0] !== i) gx = this.x; else gz = this.z; }
@@ -151,7 +151,7 @@ class Girl extends Walker {
     this.animate(dt, sp);
   }
   // 出現在玩家背後的走廊
-  behind() { const p = this.g.p, J = zoneTop(this.zone), c = []; for (let j = J; j <= J + 12; j++) for (let i = 1; i < 26; i++) if (this.passable(i, j) && this.w.at(i, j) !== DOOR) { const x = (i + .5) * T, z = (j + .5) * T, dx = x - p.x, dz = z - p.z, l = Math.hypot(dx, dz); if (l > 5 && l < 12 && (dx * -Math.sin(p.yaw) + dz * -Math.cos(p.yaw)) / l < .2) c.push({ x, z }); } if (c.length) { const q = c[Math.floor(Math.random() * c.length)]; this.x = q.x; this.z = q.z; } }
+  behind() { const p = this.g.p, J = zoneTop(this.zone), c = []; for (let j = J; j < J + ZI; j++) for (let i = 1; i < W - 1; i++) if (this.passable(i, j) && this.w.at(i, j) !== DOOR) { const x = (i + .5) * T, z = (j + .5) * T, dx = x - p.x, dz = z - p.z, l = Math.hypot(dx, dz); if (l > 5 && l < 12 && (dx * -Math.sin(p.yaw) + dz * -Math.cos(p.yaw)) / l < .2) c.push({ x, z }); } if (c.length) { const q = c[Math.floor(Math.random() * c.length)]; this.x = q.x; this.z = q.z; } }
   animate(dt, sp = 1) { this.gait(dt, sp, this.state === 'rage' ? 2.6 : 3.4); const mad = this.state === 'rage' || this.state === 'scream', k = Math.min(1, dt * 6); this.face2(mad); this.armsTo(mad ? -1.5 : 0, .1, mad ? -.2 : -.06, k, mad ? .25 : .05); this.neck.rotation.x = lerp(this.neck.rotation.x, mad ? -.25 : .5, k); this.neck.rotation.z = mad ? Math.sin(this.g.time * 31) * .14 : .3; this.torso.rotation.x = lerp(this.torso.rotation.x, mad ? .3 : .03, k); this.sync(dt); }
 }
 
@@ -282,7 +282,7 @@ class Kuchi extends Asker {
 }
 
 /* ───────── 無頭部隊：沿走廊行軍，遇到人會問口令 ───────── */
-const WORDS = [['山河', 'Mountain'], ['櫻花', 'Cherry'], ['鐵橋', 'Bridge'], ['大坑', 'Dakeng'], ['夜霧', 'Fog'], ['白鷺', 'Egret']];
+const WORDS = [['山河', 'Mountain'], ['梅花', 'Plum Blossom'], ['鐵橋', 'Bridge'], ['大坑', 'Dakeng'], ['夜霧', 'Fog'], ['白鷺', 'Egret']];
 class Troop extends Asker {
   build() { this.use('soldier'); this.name = 'troop'; this.trail = []; this.men = [this.h]; for (let i = 1; i < 6; i++) { const h = LOOKS.soldier(this.uB); this.root.add(h.root); this.men.push(h); } this.head = this.h.B.neck; this.stT = 0; this.headY = 1.4; }
   spawnFar(f) { super.spawnFar(f); this.trail = [{ x: this.x, z: this.z }]; }

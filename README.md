@@ -2,9 +2,11 @@
 
 第一人稱 3D 恐怖逃脫遊戲，用瀏覽器就能玩，支援電腦與手機，中文／英文。
 
-你是生科所的研究生，臨時被派到深山裡的研究所。這裡原本是一所高中，廢校後存放過國家禁物，出事以後才改做生物研究。守則說十一點後停止實驗，現在是凌晨一點四十七分。
+你是生科所的研究生，臨時被派到深山裡的研究所。這裡原本是一所高中，廢校後存放過國家禁物，出事以後才改做生物研究。守則說十一點後停止實驗，現在是凌晨一點四十七分。大門早就灌了水泥，唯一的路在地底下。
 
-A first-person 3D horror escape game that runs in the browser, on desktop and mobile, in Chinese and English.
+八區地圖、30 種各有規則的怪物、47 份文件、四個撐不到天亮的活人、三種結局。
+
+A first-person 3D horror escape game that runs in the browser, on desktop and mobile, in Chinese and English. Eight zones, 30 monsters that each follow their own rule, 47 documents, four living people who will not see the morning, and three endings.
 
 建議戴耳機。含突然的巨響、閃爍與驚嚇畫面。
 Headphones recommended. Contains sudden loud sounds, flashing and jump scares.
@@ -21,8 +23,9 @@ Headphones recommended. Contains sudden loud sounds, flashing and jump scares.
 | 空白鍵 Space | 眨眼 Blink |
 | Q | 憋氣 Hold breath |
 | F | 手電筒 Flashlight |
-| G / 右鍵 Right click | 丟東西 Throw |
-| R | 吃太陽餅 Eat a suncake |
+| G / 右鍵 Right click | 丟或用手上的東西 Throw or use the item in hand |
+| T / 滾輪 Wheel | 換手上的東西 Switch item |
+| R | 吃東西 Eat |
 | M | 地圖 Map |
 | P / Esc | 暫停、存檔 Pause, save |
 
@@ -44,4 +47,5 @@ This game is released under [CC BY-SA 3.0](https://creativecommons.org/licenses/
 - [SCP-173 "The Sculpture"](https://scp-wiki.wikidot.com/scp-173) by Moto42 (rule only, original design)
 
 3D 使用 [three.js](https://threejs.org/) r128（MIT，見 `lib/three-LICENSE.txt`）。
+畫像與銅像取材自台灣校園怪談，與歷史人物的真實言行無關。The portrait and the statue come from Taiwanese school ghost stories and do not depict the real words or deeds of historical figures.
 霧嶺高中、霧嶺生物研究所與所有人物皆為虛構。All places and characters are fictional.

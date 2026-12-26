@@ -1,11 +1,11 @@
 // 世界:隨機產生研究所地圖、材質貼圖、烘焙光照、家具與碰撞
 'use strict';
-const T = 2.4, H = 2.9, W = 33;                      // 每格 2.4 公尺
-const NZ = 6, BX = 5, BY = 3, ZI = BY * 6 + 1, ZP = ZI + 3, ROWS = 1 + ZP * NZ;   // 六個區，每區 5×3 個街廓
+const T = 2.4, H = 2.9, W = 39;                      // 每格 2.4 公尺
+const NZ = 8, BX = 6, BY = 4, ZI = BY * 6 + 1, ZP = ZI + 3, ROWS = 1 + ZP * NZ;   // 八個區，每區 6×4 個街廓
 const WALL = 0, HALL = 1, ROOM = 2, DOOR = 3, LOCK = 4;
 const zoneTop = k => 1 + k * ZP;
 const zoneOf = j => Math.max(0, Math.min(NZ - 1, Math.floor(j / ZP)));
-const YARD = 4, FORB = 5;   // 戶外校園、未開放區域
+const RES = 0, SPEC = 1, LAB = 2, VAULT = 3, TUN = 4, DRAIN = 5, YARD = 6, FORB = 7;   // 研究棟、標本庫、培育區、禁物庫、坑道、排水道、戶外校園、未開放區域
 const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 const lin = h => new THREE.Color(h).convertSRGBToLinear();
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -55,10 +55,11 @@ const Tex = {
       if (kind === 'metal') { g.fillStyle = '#5b6066'; g.fillRect(0, 0, N, N); for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(${r() < .5 ? '0,0,0' : '255,255,255'},${r() * .05})`; g.fillRect(0, r() * N, N, 1); } g.fillStyle = 'rgba(0,0,0,.7)'; g.fillRect(0, 0, 5, N); g.fillRect(256, 0, 5, N); g.fillRect(0, 200, N, 5); g.fillStyle = '#a8842c'; g.fillRect(0, 300, N, 26); g.fillStyle = '#17181a'; for (let i = -1; i < 17; i++) { g.beginPath(); g.moveTo(i * 32, 326); g.lineTo(i * 32 + 16, 326); g.lineTo(i * 32 + 34, 300); g.lineTo(i * 32 + 18, 300); g.fill(); } this.stains(g, N, N, 26, r, '70,34,12'); }
       if (kind === 'rock') { g.fillStyle = '#5d5247'; g.fillRect(0, 0, N, N); for (let i = 0; i < 260; i++) { const v = 40 + r() * 70; g.fillStyle = `rgba(${v},${v * .87},${v * .72},.5)`; g.beginPath(); const x = r() * N, y = r() * N, R = 10 + r() * 46; for (let k = 0; k < 8; k++) g.lineTo(x + Math.cos(k * .785) * R * (.6 + r() * .6), y + Math.sin(k * .785) * R * (.5 + r() * .5)); g.fill(); } for (let i = 0; i < 46; i++) { g.strokeStyle = `rgba(16,12,9,${.15 + r() * .3})`; g.lineWidth = 1 + r() * 1.6; g.beginPath(); let x = r() * N, y = r() * N; g.moveTo(x, y); for (let k = 0; k < 6; k++) g.lineTo(x += (r() - .5) * 50, y += (r() - .4) * 34); g.stroke(); } this.stains(g, N, N, 22, r, '10,14,8'); }
       if (kind === 'booth') { for (let a = 0; a < 16; a++) { const v = r() * 22 | 0, c = a % 4 < 2; g.fillStyle = c ? `rgb(${134 + v},${62 + v},${50 + v})` : `rgb(${168 + v},${158 + v},${134 + v})`; g.fillRect(a * 32, 0, 32, N); g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(a * 32, 0, 2, N); } for (let i = 0; i < 260; i++) { g.fillStyle = `rgba(74,62,50,${.4 + r() * .5})`; g.fillRect(r() * N, r() * N, 3 + r() * 16, 4 + r() * 40); } this.stains(g, N, N, 26, r, '22,30,12'); g.fillStyle = 'rgba(24,34,14,.55)'; for (let i = 0; i < 60; i++) { const h = r() * 110; g.fillRect(r() * N, N - h, 8 + r() * 26, h); } }
+      if (kind === 'brick') { g.fillStyle = '#24251f'; g.fillRect(0, 0, N, N); for (let b = 0; b < 16; b++) for (let a = -1; a < 8; a++) { const v = r() * 26 | 0, x = a * 64 + (b % 2) * 32, m = b > 10 ? 1 : 0; g.fillStyle = `rgb(${(86 + v) * (m ? .62 : 1)},${(80 + v) * (m ? .82 : 1)},${(66 + v) * (m ? .6 : 1)})`; g.fillRect(x + 3, b * 32 + 3, 58, 26); } this.stains(g, N, N, 40, r, '16,22,10'); for (let i = 0; i < 46; i++) { const L = 40 + r() * 230; g.fillStyle = `rgba(20,30,12,${r() * .4})`; g.fillRect(r() * N, 0, 2 + r() * 9, L); } g.fillStyle = 'rgba(14,20,8,.55)'; g.fillRect(0, 392, N, 120); g.fillStyle = 'rgba(150,150,110,.18)'; g.fillRect(0, 386, N, 6); }
       if (kind === 'fence') { for (let x = 0; x < N; x++) { const v = 92 + Math.sin(x / N * Math.PI * 32) * 22; g.fillStyle = `rgb(${v * .86},${v * .95},${v})`; g.fillRect(x, 0, 1, N); } this.stains(g, N, N, 40, r, '96,44,16'); for (let i = 0; i < 70; i++) { const L = 40 + r() * 260; g.fillStyle = `rgba(110,52,20,${r() * .4})`; g.fillRect(r() * N, 0, 2 + r() * 7, L); } }
       this.speckle(g, N, N, 5000, .06, r);
     });
-    const b = makeRng(seed + 1), bump = this.canvas(256, 256, (g, w, h) => { g.fillStyle = '#999'; g.fillRect(0, 0, w, h); this.speckle(g, w, h, 6000, .18, b); g.fillStyle = '#1a1a1a'; if (kind === 'tile') for (let a = 0; a < 8; a++) { g.fillRect(a * 32, 0, 2, h); g.fillRect(0, a * 32, w, 2); } if (kind === 'metal') { g.fillRect(0, 0, 3, h); g.fillRect(128, 0, 3, h); g.fillRect(0, 100, w, 3); g.fillStyle = '#fff'; for (let i = 0; i < 16; i++) for (const y of [92, 112, 246]) g.fillRect(6 + i * 16, y, 4, 4); } if (kind === 'booth') for (let a = 0; a < 16; a++) g.fillRect(a * 16, 0, 2, h); if (kind === 'fence') for (let x = 0; x < w; x++) { const v = 128 + Math.sin(x / w * Math.PI * 32) * 120 | 0; g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(x, 0, 1, h); } if (kind === 'rock') { this.stains(g, w, h, 70, b, '0,0,0'); this.stains(g, w, h, 60, b, '255,255,255'); } });
+    const b = makeRng(seed + 1), bump = this.canvas(256, 256, (g, w, h) => { g.fillStyle = '#999'; g.fillRect(0, 0, w, h); this.speckle(g, w, h, 6000, .18, b); g.fillStyle = '#1a1a1a'; if (kind === 'tile') for (let a = 0; a < 8; a++) { g.fillRect(a * 32, 0, 2, h); g.fillRect(0, a * 32, w, 2); } if (kind === 'metal') { g.fillRect(0, 0, 3, h); g.fillRect(128, 0, 3, h); g.fillRect(0, 100, w, 3); g.fillStyle = '#fff'; for (let i = 0; i < 16; i++) for (const y of [92, 112, 246]) g.fillRect(6 + i * 16, y, 4, 4); } if (kind === 'booth') for (let a = 0; a < 16; a++) g.fillRect(a * 16, 0, 2, h); if (kind === 'brick') for (let b = 0; b < 16; b++) { g.fillRect(0, b * 16, w, 2); for (let a = 0; a < 9; a++) g.fillRect(a * 32 + (b % 2) * 16, b * 16, 2, 16); } if (kind === 'fence') for (let x = 0; x < w; x++) { const v = 128 + Math.sin(x / w * Math.PI * 32) * 120 | 0; g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(x, 0, 1, h); } if (kind === 'rock') { this.stains(g, w, h, 70, b, '0,0,0'); this.stains(g, w, h, 60, b, '255,255,255'); } });
     return [this.wrap(col), this.wrap(bump, false)];
   },
   floor(base, seed) {
@@ -135,23 +136,26 @@ class Batch {
   mesh(mat) {
     const g = new THREE.BufferGeometry(), A = (n, a, k) => g.setAttribute(n, new THREE.Float32BufferAttribute(a, k));
     A('position', this.p, 3); A('normal', this.n, 3); A('uv', this.t, 2); A('color', this.c, 3); A('aS', this.s, 3); A('aF', this.f, 3); A('aE', this.e, 1);
-    const m = new THREE.Mesh(g, mat); m.castShadow = m.receiveShadow = true; return m;
+    // 依位置切成幾塊，看不到的就不畫
+    const N = this.p.length / 9, cell = new Map(), out = new THREE.Group(); for (let i = 0; i < N; i++) { const k = Math.floor(this.p[i * 9] / 24) + Math.floor(this.p[i * 9 + 2] / 24) * 99; (cell.get(k) || cell.set(k, []).get(k)).push(i * 3, i * 3 + 1, i * 3 + 2); }
+    for (const ix of cell.values()) { const q = new THREE.BufferGeometry(); for (const n in g.attributes) { const a = g.attributes[n], s = a.itemSize, src = a.array, d = new Float32Array(ix.length * s); for (let i = 0; i < ix.length; i++) for (let e = 0; e < s; e++) d[i * s + e] = src[ix[i] * s + e]; q.setAttribute(n, new THREE.BufferAttribute(d, s)); } q.computeBoundingSphere(); const m = new THREE.Mesh(q, mat); m.castShadow = m.receiveShadow = true; out.add(m); }
+    return out;
   }
 }
 
 /* ───────── 世界 ───────── */
 const ROOM_TYPES = {
   start: [['你的實驗室', 'Your Lab'], ['desk', 'sink', 'shelf', 'board', 'cabinet']],
-  office: [['辦公室', 'Office'], ['desk', 'cabinet', 'desk', 'board', 'locker', 'shelf']],
+  office: [['辦公室', 'Office'], ['desk', 'cabinet', 'copier', 'board', 'locker', 'shelf']],
   store: [['儲藏室', 'Storage'], ['shelf', 'crates', 'shelf', 'barrels', 'locker', 'crates']],
   lab: [['標本室', 'Specimen Lab'], ['desk', 'tank', 'sink', 'tank', 'cabinet', 'locker'], 'table'],
   cell: [['禁物封存室', 'Sealed Object Cell'], ['desk', 'locker', 'pipes', 'pipes'], 'cage'],
   server: [['機房', 'Server Room'], ['rack', 'desk', 'rack', 'rack', 'locker', 'rack'], 'racks'],
   med: [['醫務室', 'Infirmary'], ['bed', 'desk', 'sink', 'bed', 'cabinet', 'locker']],
   gen: [['發電機房', 'Generator Room'], ['crates', 'locker', 'pipes', 'barrels', 'pipes'], 'gen'],
-  sec: [['保全室', 'Security'], ['desk', 'monitors', 'locker', 'cabinet', 'locker']],
+  sec: [['保全室', 'Security'], ['desk', 'cctv', 'locker', 'cabinet', 'locker']],
   wc: [['廁所', 'Restroom'], ['mirror', 'stall', 'stall', 'stall', 'pipes']],
-  lounge: [['交誼廳', 'Break Room'], ['vend', 'tv', 'claw', 'bench', 'phone', 'locker']],
+  lounge: [['交誼廳', 'Break Room'], ['vend', 'tv', 'claw', 'fridge', 'phone', 'locker']],
   morgue: [['冰存室', 'Cold Morgue'], ['morgue', 'bed', 'morgue', 'locker', 'sink', 'morgue']],
   refine: [['精煉室', 'Refinery'], ['desk', 'pipes', 'locker', 'pipes', 'cabinet'], 'refine'],
   bunk: [['兵舍', 'Barracks'], ['bunk', 'bunk', 'crates', 'locker', 'bunk']],
@@ -166,29 +170,40 @@ const ROOM_TYPES = {
   sport: [['體育器材室', 'Gym Storage'], ['crates', 'shelf', 'barrels', 'locker']],
   class: [['教室', 'Classroom'], ['board', 'locker', 'cabinet', 'bench'], 'class'],
   inst: [['教官室', "Instructor's Office"], ['desk', 'roll', 'cabinet', 'locker', 'board']],
-  cast: [['廣播室', 'Broadcast Room'], ['radio', 'rack', 'locker', 'desk']]
+  cast: [['廣播室', 'Broadcast Room'], ['mic', 'rack', 'locker', 'desk', 'radio']],
+  watch: [['觀察室', 'Observation Room'], ['cctv', 'desk', 'locker', 'scope', 'cabinet']],
+  incub: [['培育室', 'Incubation Room'], ['tank', 'scope', 'tank', 'tank', 'locker', 'tank']],
+  op: [['手術室', 'Operating Room'], ['sink', 'bed', 'cabinet', 'locker', 'scope'], 'table'],
+  waste: [['廢棄物室', 'Disposal Room'], ['barrels', 'morgue', 'locker', 'crates', 'fuse']],
+  pump: [['抽水機房', 'Pump Room'], ['valve', 'pipes', 'locker', 'pipes', 'barrels']],
+  dorm: [['學生宿舍', 'Dormitory'], ['bunk', 'locker', 'bunk', 'desk', 'mirror']],
+  lib: [['圖書室', 'Library'], ['shelf', 'shelf', 'desk', 'shelf', 'copier', 'locker']],
+  kitchen: [['廚房', 'Kitchen'], ['fridge', 'sink', 'shelf', 'locker', 'crates']],
+  shrine: [['神明廳', 'Shrine Room'], ['incense', 'bench', 'locker', 'fortune']]
 };
 const ZONES = [
-  { n: ['教學大樓（研究棟）', 'Classroom Block (Research Wing)'], f: '#77786f', lamp: [1, .97, .86], frame: '#5d6361' },
-  { n: ['地下標本庫', 'Specimen Vault'], kind: 'tile', f: '#54524e', lamp: [1, .86, .68], frame: '#4a4643' },
-  { n: ['國家禁物庫', 'State Forbidden Vault'], kind: 'metal', f: '#45484c', lamp: [.8, .93, 1], frame: '#3d4247' },
-  { n: ['舊日軍坑道', 'Wartime Tunnels'], kind: 'rock', f: '#4b4036', lamp: [1, .68, .38], frame: '#4a3524' },
-  { n: ['霧嶺高中舊校園', 'Old Wuling High Campus'], f: '#4c4b44', lamp: [1, .82, .55], frame: '#51564c' },
-  { n: ['未開放區域', 'The Unopened Area'], f: '#3d3a33', lamp: [.75, .85, .6], frame: '#2f3a33' }
+  { n: ['教學大樓（研究棟）', 'Classroom Block (Research Wing)'], f: '#77786f', lamp: [1, .97, .86], frame: '#5d6361', w: ['#a7aaa2', '#5f7f6e'], c: '#6e6d68', rg: .72, rf: .55, dim: 1, L: 'R', pipe: '#7d807a' },
+  { n: ['地下標本庫', 'Specimen Vault'], kind: 'tile', f: '#54524e', lamp: [1, .86, .68], frame: '#4a4643', c: '#3b3a38', rg: .35, rf: .4, dim: .9, L: 'V', pipe: '#6d3a30' },
+  { n: ['培育區', 'Cultivation Wing'], kind: 'tile', f: '#5a625c', lamp: [.72, 1, .8], frame: '#40504a', c: '#39413d', rg: .3, rf: .35, dim: .7, L: 'L', pipe: '#4c6a58' },
+  { n: ['國家禁物庫', 'State Forbidden Vault'], kind: 'metal', f: '#45484c', lamp: [.8, .93, 1], frame: '#3d4247', c: '#4a4d50', rg: .4, rf: .38, dim: .8, L: 'C', pipe: '#44505a' },
+  { n: ['舊軍用坑道', 'Old Army Tunnels'], kind: 'rock', f: '#4b4036', lamp: [1, .68, .38], frame: '#4a3524', c: '#4a4036', rg: .95, rf: .8, dim: .62, L: 'T' },
+  { n: ['地下排水道', 'Storm Drains'], kind: 'brick', f: '#3a3d38', lamp: [.8, .95, .75], frame: '#38403a', c: '#33352f', rg: .5, rf: .3, dim: .6, L: 'D', pipe: '#50452f' },
+  { n: ['霧嶺高中舊校園', 'Old Wuling High Campus'], f: '#4c4b44', lamp: [1, .82, .55], frame: '#51564c', w: ['#8f9184', '#566f62'], c: '#5a5448', rg: .9, rf: .85, dim: .5, L: 'S' },
+  { n: ['未開放區域', 'The Unopened Area'], f: '#3d3a33', lamp: [.75, .85, .6], frame: '#2f3a33', w: ['#777a68', '#33493d'], c: '#45443c', rg: .8, rf: .6, dim: .1, L: 'X' }
 ];
 const zname = k => tr(...ZONES[k].n), rname = q => tr(...ROOM_TYPES[q.type][0]);
 const SQ = [2, 3, 4].flatMap(j => [2, 3, 4].map(i => [i, j]));
-const RIDES = { tower: { tiles: [[3, 3]], h: 6 }, play: { tiles: SQ, h: 1.3 }, swing: { tiles: [[2, 3], [3, 3], [4, 3]], h: 1.3 }, banyan: { tiles: [[3, 3]], h: 6 }, pond: { tiles: SQ, h: .4 }, plaza: { tiles: [[3, 3]], h: 1.2 }, court: { tiles: [[3, 1], [3, 5]], h: 3 }, stage: { tiles: [[2, 2], [3, 2], [4, 2]], h: 1.2 }, god: { tiles: [[3, 2]], h: 2 } };
+const RIDES = { tower: { tiles: [[3, 3]], h: 6 }, play: { tiles: SQ, h: 1.3 }, swing: { tiles: [[2, 3], [3, 3], [4, 3]], h: 1.3 }, banyan: { tiles: [[3, 3]], h: 6 }, pond: { tiles: SQ, h: .4 }, plaza: { tiles: [[3, 3]], h: 1.2 }, court: { tiles: [[3, 1], [3, 5]], h: 3 }, stage: { tiles: [[2, 2], [3, 2], [4, 2]], h: 1.2 }, god: { tiles: [[3, 2]], h: 2 }, lintou: { tiles: [[2, 2], [4, 3], [3, 4]], h: 2.2 }, bus: { tiles: [[2, 3], [3, 3], [4, 3]], h: 2.6 }, well: { tiles: [[3, 3]], h: 1 }, pav: { tiles: [[2, 2], [4, 2], [2, 4], [4, 4]], h: 2.4 }, truck: { tiles: [[3, 2], [3, 3]], h: 2.4 } };
 
 class World {
   constructor(seed) {
     this.seed = seed; this.rng = makeRng(seed);
     this.grid = new Uint8Array(W * ROWS); this.block = new Uint8Array(W * ROWS); this.roomAt = new Int16Array(W * ROWS).fill(-1);
-    this.doorAt = new Map(); this.uses = []; this.rides = []; this.version = 0; this.built = []; this.live = []; this.seats = {}; this.doors = []; this.rooms = []; this.lamps = []; this.boxes = new Map(); this.hides = []; this.items = []; this.gens = [];
-    this.zu = ZONES.map((z, k) => ({ uS: { value: 1 }, uF: { value: 1 }, uE: { value: k === 1 ? 1 : .0 } }));
+    this.doorAt = new Map(); this.uses = []; this.rides = []; this.version = 0; this.built = []; this.live = []; this.seats = {}; this.doors = []; this.rooms = []; this.lamps = []; this.boxes = new Map(); this.hides = []; this.items = []; this.gens = []; this.valves = []; this.pics = []; this.wet = new Uint8Array(W * ROWS); this.wetOn = true;
+    this.zu = ZONES.map((z, k) => ({ uS: { value: 1 }, uF: { value: 1 }, uE: { value: k === SPEC ? 1 : .0 } }));
     this.group = new THREE.Group(); this.zoneGroups = ZONES.map(() => { const g = new THREE.Group(); this.group.add(g); return g; });
     this.code = String(1000 + this.rng.int(9000));
-    this.word = this.rng.int(6); this.props = ZONES.map(() => new Batch(this)); this.glow = ZONES.map(() => new Batch(this)); this.cardCol = ['#8c918e', '#d8c26a', '#d07a35', '#b8322a', '#7a5fb0']; this.layout(); this.assign(); this.furnish(); this.placeLamps();
+    this.word = this.rng.int(6); this.props = ZONES.map(() => new Batch(this)); this.glow = ZONES.map(() => new Batch(this)); this.cardCol = ['#8c918e', '#d8c26a', '#d07a35', '#b8322a', '#7a5fb0']; this.layout(); this.flood(); this.assign(); this.furnish(); this.placeLamps();
   }
   at(i, j) { return i < 0 || j < 0 || i >= W || j >= ROWS ? WALL : this.grid[j * W + i]; }
   set(i, j, v) { this.grid[j * W + i] = v; }
@@ -201,14 +216,14 @@ class World {
       for (let i = 1; i < W - 1; i++) for (const j of ys) this.set(i, j, HALL);
       for (const i of xs) for (let j = J; j < J + ZI; j++) this.set(i, j, HALL);
       const own = {}, units = []; let rides = null;
-      if (k === YARD) { const free = r.shuffle([[0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [0, 1], [1, 1], [3, 1], [4, 1], [0, 2], [1, 2], [2, 2], [3, 2], [4, 2]]); rides = { '2,1': 'tower' }; ['play', 'swing', 'banyan', 'pond', 'plaza', 'court', 'stage', 'god'].forEach((n, q) => rides[free[q].join()] = n); }
+      if (k === YARD) { const free = []; for (let a = 0; a < BX; a++) for (let b = 0; b < BY; b++) if (a !== 2 || b !== 1) free.push([a, b]); r.shuffle(free); rides = { '2,1': 'tower' }; ['play', 'swing', 'banyan', 'pond', 'plaza', 'court', 'stage', 'god', 'lintou', 'bus', 'well', 'pav', 'truck'].forEach((n, q) => rides[free[q].join()] = n); }
       for (let bx = 0; bx < BX; bx++) for (let by = 0; by < BY; by++) {
         const ride = rides && rides[bx + ',' + by]; if (ride) { const def = RIDES[ride]; for (let i = 1; i <= 5; i++) for (let j = 1; j <= 5; j++) this.set(1 + 6 * bx + i, J + 6 * by + j, HALL); for (const [i, j] of def.tiles) { const a = 1 + 6 * bx + i, b = J + 6 * by + j; this.block[b * W + a] = 1; this.addBox(a * T + .05, b * T + .05, (a + 1) * T - .05, (b + 1) * T - .05, def.h); } this.rides.push({ kind: ride, x: (4.5 + 6 * bx) * T, z: (J + 6 * by + 3.5) * T }); continue; }
         const u = { zone: k, blocks: [[bx, by]], tiles: [], doors: [], lvl: 0, spots: [], slots: [] }; own[bx + ',' + by] = u; units.push(u);
       }
       const cuts = [], deg = {}; let done = 0; if (k !== YARD) { for (let a = 1; a < BX; a++) for (let b = 0; b < BY; b++) cuts.push([a, b, 0]); for (let a = 0; a < BX; a++) for (let b = 0; b < BY - 1; b++) cuts.push([a, b, 1]); r.shuffle(cuts); }
       for (const [a, b, hor] of cuts) {
-        if (done >= 4) break;
+        if (done >= 6) break;
         const A = hor ? own[a + ',' + b] : own[(a - 1) + ',' + b], B = hor ? own[a + ',' + (b + 1)] : own[a + ',' + b], g = J + 6 * (b + 1);
         if (A === B || A.blocks.length + B.blocks.length > 2) continue;
         const ends = hor ? [a + ',' + (b + 1), (a + 1) + ',' + (b + 1)] : [a + ',' + b, a + ',' + (b + 1)];
@@ -219,7 +234,7 @@ class World {
       }
       for (const u of units) { u.id = this.rooms.length; this.rooms.push(u); for (const [bx, by] of u.blocks) for (let i = 2; i <= 4; i++) for (let j = 2; j <= 4; j++) this.carve(u, 1 + 6 * bx + i, J + 6 * by + j); u.tiles.forEach(([i, j]) => this.roomAt[j * W + i] = u.id); }
       // 區域之間的氣密艙；第四區的校門在校園裡，第五區是死路
-      if (k < NZ - 1) { const gx = this.gateX[k]; this.addDoor(gx, J + ZI, 'x', { gate: 'ABCDE'[k], lvl: k < 3 ? k + 2 : 0 }); this.set(gx, J + ZI + 1, LOCK); this.addDoor(gx, J + ZI + 2, 'x', { inner: k }); }
+      if (k < NZ - 1) { const gx = this.gateX[k]; this.addDoor(gx, J + ZI, 'x', { gate: 'ABCDEFG'[k], lvl: [2, 3, 0, 4][k] || 0 }); this.set(gx, J + ZI + 1, LOCK); this.addDoor(gx, J + ZI + 2, 'x', { inner: k }); }
     }
   }
   carve(u, i, j) { if (this.at(i, j) !== ROOM) { this.set(i, j, ROOM); u.tiles.push([i, j]); } }
@@ -227,19 +242,27 @@ class World {
 
   assign() {
     const r = this.rng, by = k => r.shuffle(this.rooms.filter(q => q.zone === k)), set = (q, type, lvl = 0) => { q.type = type; q.lvl = lvl; return q; };
-    const fill = [['lounge', 'class', 'wc', 'lab', 'class', 'store', 'med', 'office', 'class'], ['lounge', 'morgue', 'cell', 'store', 'morgue', 'lab', 'server', 'wc'], ['cell', 'lounge', 'cell', 'server', 'lab', 'cell', 'store', 'sec', 'wc'], ['bunk', 'ammo', 'bunk', 'store', 'ammo', 'med', 'bunk', 'altar'], ['store'], ['class', 'class', 'wc', 'class', 'class', 'cast', 'class', 'store', 'class']];
+    const fill = [
+      ['lounge', 'class', 'wc', 'shrine', 'lab', 'class', 'lib', 'med', 'office', 'class', 'store', 'cast', 'class', 'wc', 'office', 'lab'],
+      ['lounge', 'morgue', 'cell', 'store', 'morgue', 'lab', 'server', 'wc', 'morgue', 'waste', 'lab', 'store', 'med'],
+      ['incub', 'op', 'incub', 'waste', 'lounge', 'incub', 'cell', 'op', 'server', 'incub', 'wc', 'store', 'incub', 'med', 'waste'],
+      ['cell', 'lounge', 'cell', 'server', 'cell', 'store', 'sec', 'cell', 'wc', 'waste', 'cell', 'shrine', 'server', 'store'],
+      ['bunk', 'ammo', 'bunk', 'store', 'ammo', 'med', 'kitchen', 'bunk', 'cast', 'ammo', 'shrine', 'bunk', 'store'],
+      ['store', 'lounge', 'waste', 'wc', 'store', 'cell', 'waste', 'kitchen', 'store', 'shrine', 'waste', 'wc'],
+      ['store'], ['class', 'class', 'wc', 'class', 'class', 'cast', 'class', 'store', 'class', 'lib', 'class', 'wc', 'class', 'dorm']];
     const Z = ZONES.map((_, k) => by(k)), single = z => z.sort((a, b) => a.blocks.length - b.blocks.length);
-    const st = Z[0].find(q => q.blocks.length === 1 && q.blocks[0][1] === 0) || Z[0].find(q => q.blocks.length === 1); Z[0].splice(Z[0].indexOf(st), 1); this.start = set(st, 'start');
-    this.key1 = set(Z[0][0], 'office'); this.key2 = set(Z[0][1], 'sec', 1);
-    single(Z[1]); for (let i = 0; i < 3; i++) set(Z[1][i], 'gen'); this.key3 = set(Z[1][3], 'lab', 2);
-    single(Z[2]); this.refine = set(Z[2][0], 'refine');
-    this.codeA = set(Z[3][0], 'bunk'); this.codeB = set(Z[3][1], 'comms', 4); this.altar = set(Z[3][2], 'altar');
-    ['guard', 'snack', 'music', 'dean', 'fix', 'sport'].forEach((n, i) => Z[4][i] && set(Z[4][i], n)); this.parts = Z[4].slice(0, 6); this.dean = this.parts[3]; single(Z[5]); this.inst = set(Z[5].sort((a, b) => b.blocks[0][1] - a.blocks[0][1])[0], 'inst');
+    const st = Z[RES].find(q => q.blocks.length === 1 && q.blocks[0][1] === 0) || Z[RES].find(q => q.blocks.length === 1); Z[RES].splice(Z[RES].indexOf(st), 1); this.start = set(st, 'start');
+    this.key1 = set(Z[RES][0], 'office'); this.key2 = set(Z[RES][1], 'sec', 1);
+    single(Z[SPEC]); for (let i = 0; i < 3; i++) set(Z[SPEC][i], 'gen'); this.key3 = set(Z[SPEC][3], 'lab', 2);
+    this.watch = set(Z[LAB].slice().sort((a, b) => b.blocks[0][1] - a.blocks[0][1])[0], 'watch');
+    single(Z[VAULT]); this.refine = set(Z[VAULT][0], 'refine');
+    this.codeA = set(Z[TUN][0], 'bunk'); this.codeB = set(Z[TUN][1], 'comms', 4); this.altar = set(Z[TUN][2], 'altar'); this.hideout = set(Z[TUN][3], 'bunk');
+    single(Z[DRAIN]); for (let i = 0; i < 3; i++) set(Z[DRAIN][i], 'pump');
+    ['guard', 'snack', 'music', 'dean', 'fix', 'sport', 'dorm', 'lib', 'kitchen', 'shrine'].forEach((n, i) => Z[YARD][i] && set(Z[YARD][i], n)); this.parts = Z[YARD].slice(0, 9); this.guard = Z[YARD][0]; this.dean = this.parts[3]; this.inst = set(Z[FORB].sort((a, b) => b.blocks[0][1] - a.blocks[0][1])[0], 'inst');
     Z.forEach((z, k) => { let n = 0; for (const q of z) if (!q.type) set(q, fill[k][n++ % fill[k].length]); });
     const cnt = {};
     for (const q of this.rooms) {
-      const c = cnt[q.type] = (cnt[q.type] || 0) + 1;
-      q.label = `${'RVCTSX'[q.zone]}-${String(q.id % 15 + 1).padStart(2, '0')}`;
+      const c = cnt[q.zone] = (cnt[q.zone] || 0) + 1; q.label = `${ZONES[q.zone].L}-${String(c).padStart(2, '0')}`;
       const cand = r.shuffle(q.tiles.flatMap(([i, j]) => DIRS.filter(([a, b]) => this.at(i + a, j + b) === WALL && this.at(i + 2 * a, j + 2 * b) === HALL).map(([a, b]) => ({ i: i + a, j: j + b, a, b }))));
       const put = c => { const d = this.addDoor(c.i, c.j, c.a ? 'z' : 'x', { lvl: q.lvl, room: q, side: [c.a, c.b] }); q.doors.push(d); };
       put(cand[0]);
@@ -251,15 +274,15 @@ class World {
     const r = this.rng;
     const add = (i, j, kind, y = H - .06) => this.lamps.push({ x: (i + .5) * T, z: (j + .5) * T, y, k: zoneOf(j), kind, along: this.at(i + 1, j) === HALL || this.at(i - 1, j) === HALL });
     for (let k = 0; k < NZ; k++) {
-      const J = zoneTop(k), dim = [1, .9, .8, .62, .5, .1][k];
+      const J = zoneTop(k), dim = ZONES[k].dim;
       for (let j = J; j < J + ZI; j++) for (let i = 1; i < W - 1; i++) {
         const a = (i - 1) % 6, b = (j - J) % 6; if (this.at(i, j) !== HALL || (a && b)) continue; const node = !a && !b, mid = a === 3 || b === 3;
         if (node) add(i, j, r() < .62 * dim ? 'S' : r() < (k === FORB ? .2 : .5) ? 'F' : 'X'); else if (mid && k !== YARD) add(i, j, r() < .3 * dim ? 'S' : r() < (k === FORB ? .12 : .35) ? 'F' : 'X');
-        if (k === 1 && node && r() < .6) add(i, j, 'E', H - .35);
+        if (k === SPEC && node && r() < .6) add(i, j, 'E', H - .35);
       }
-      if (k < NZ - 1) add(this.gateX[k], J + ZI + 1, 'S'); if (k === 1) add(this.gateX[k], J + ZI - 1, 'E', H - .35);
+      if (k < NZ - 1) add(this.gateX[k], J + ZI + 1, 'S'); if (k === SPEC) add(this.gateX[k], J + ZI - 1, 'E', H - .35);
     }
-    for (const q of this.rooms) for (const [bx, by] of q.blocks) { const i = 4 + 6 * bx, j = zoneTop(q.zone) + 6 * by + 3, u = r(); add(i, j, q.zone === FORB ? (u < .12 ? 'F' : 'X') : q.type === 'start' || q.type === 'refine' ? 'S' : u < .5 ? 'S' : u < .75 ? 'F' : 'X'); if (q.zone === 1 && r() < .7) add(i, j, 'E', H - .35); }
+    for (const q of this.rooms) for (const [bx, by] of q.blocks) { const i = 4 + 6 * bx, j = zoneTop(q.zone) + 6 * by + 3, u = r(); add(i, j, q.zone === FORB ? (u < .12 ? 'F' : 'X') : q.type === 'start' || q.type === 'refine' ? 'S' : u < .5 ? 'S' : u < .75 ? 'F' : 'X'); if (q.zone === SPEC && r() < .7) add(i, j, 'E', H - .35); }
     this.lampBins = new Map();
     for (const L of this.lamps) if (L.kind !== 'X') for (let a = -4; a <= 4; a++) for (let b = -4; b <= 4; b++) { const key = (Math.floor(L.z / T) + b) * W + Math.floor(L.x / T) + a; (this.lampBins.get(key) || this.lampBins.set(key, []).get(key)).push(L); }
   }
@@ -301,9 +324,14 @@ class World {
     }
   }
 
+  // 排水道的水：東西向的主渠都是水，南北向是乾的走道
+  flood() { const J = zoneTop(DRAIN); for (let y = 1; y < BY; y++) for (let i = 1; i < W - 1; i++) { const j = J + 6 * y; if (this.at(i, j) === HALL) this.wet[j * W + i] = 1; } }
+  isWet(x, z) { return this.wetOn && this.wet[Math.floor(z / T) * W + Math.floor(x / T)] === 1; }
+  water(G) { this.waterG = new THREE.Group(); const m = this.waterM = liveMat({ color: lin('#0d1a14'), roughness: .06, metalness: .35, transparent: true, opacity: .86 }, { value: new THREE.Color(.05, .07, .055) }), g = new THREE.PlaneGeometry(T, T).rotateX(-Math.PI / 2), J = zoneTop(DRAIN), L = []; for (let j = J; j < J + ZI; j++) for (let i = 0; i < W; i++) if (this.wet[j * W + i]) L.push([i, j]); const I = new THREE.InstancedMesh(g, m, L.length), q = new THREE.Matrix4(); L.forEach(([i, j], n) => I.setMatrixAt(n, q.makeTranslation((i + .5) * T, 0, (j + .5) * T))); I.frustumCulled = false; I.receiveShadow = true; this.waterG.add(I); this.waterG.position.y = this.wetOn ? .34 : -.2; G.add(this.waterG); }
+
   /* 建模 */
   buildZone(k) {
-    if (this.built[k]) return; this.built[k] = true; const Z = ZONES[k], G = this.zoneGroups[k], u = this.zu[k], J0 = k * ZP, J1 = k === NZ - 1 ? ROWS : (k + 1) * ZP, rock = k === 3;
+    if (this.built[k]) return; this.built[k] = true; const Z = ZONES[k], G = this.zoneGroups[k], u = this.zu[k], J0 = k * ZP, J1 = k === NZ - 1 ? ROWS : (k + 1) * ZP, rock = k === TUN;
     const wb = new Batch(this), fb = new Batch(this), cb = new Batch(this), fence = new Batch(this), edge = (s, t) => .62 + .38 * Math.min(1, Math.min(t, 1 - t) * 5);
     for (let j = J0; j < J1; j++) for (let i = 0; i < W; i++) {
       const g = this.at(i, j); if (g === WALL) continue; const x = i * T, z = j * T, n = rock ? 5 : 4, out = k === YARD && g === HALL;
@@ -326,12 +354,12 @@ class World {
       if (rock) { this.box(k, L.x, H - .3, L.z, .015, .6, .015, '#111'); this.props[k].later(new THREE.SphereGeometry(.07, 12, 9), M4(L.x, H - .62, L.z), g ? '#ffffff' : '#6b6a64', g); this.props[k].later(new THREE.ConeGeometry(.17, .1, 14, 1, true), M4(L.x, H - .53, L.z), '#2b2a28'); continue; }
       const [w, d] = L.along ? [1.2, .3] : [.3, 1.2]; this.box(k, L.x, H - .02, L.z, w + .12, .08, d + .12, '#3c3c3a'); this.box(k, L.x, H - .045, L.z, w, .06, d, g ? '#ffffff' : '#6b6a64', g);
     }
-    const [wt, wbp] = Z.kind ? Tex.wall2(Z.kind, 11 + k) : Tex.wall(['#a7aaa2', '', '', '', '#8f9184', '#777a68'][k], ['#5f7f6e', '', '', '', '#566f62', '#33493d'][k], '#c9c5b6', 11 + k), [ft, fbp] = Tex.floor(Z.f, 31 + k), [ct, cbp] = rock ? [wt, wbp] : Tex.floor(['#6e6d68', '#3b3a38', '#4a4d50', '', '#5a5448', '#45443c'][k], 51 + k), grime = Tex.grime(5 + k); this.props[k].bake(); this.glow[k].bake();
+    const [wt, wbp] = Z.kind ? Tex.wall2(Z.kind, 11 + k) : Tex.wall(Z.w[0], Z.w[1], '#c9c5b6', 11 + k), [ft, fbp] = Tex.floor(Z.f, 31 + k), [ct, cbp] = rock ? [wt, wbp] : Tex.floor(Z.c, 51 + k), grime = Tex.grime(5 + k); this.props[k].bake(); this.glow[k].bake();
     const A = (b, o) => { if (b.p.length) G.add(b.mesh(bakedMat(o, u))); };
-    A(wb, { map: wt, bumpMap: wbp, bumpScale: rock ? .09 : .025, roughness: [.72, .35, .4, .95, .9, .8][k], metalness: k === 2 ? .45 : .05 }); A(fb, { map: ft, bumpMap: fbp, bumpScale: rock ? .05 : .015, roughness: [.55, .4, .38, .8, .85, .6][k] }); A(cb, { map: ct, bumpMap: cbp, bumpScale: rock ? .09 : .02, roughness: .95 });
+    A(wb, { map: wt, bumpMap: wbp, bumpScale: rock ? .09 : .025, roughness: Z.rg, metalness: k === VAULT ? .45 : .05 }); A(fb, { map: ft, bumpMap: fbp, bumpScale: rock ? .05 : .015, roughness: Z.rf }); A(cb, { map: ct, bumpMap: cbp, bumpScale: rock ? .09 : .02, roughness: .95 });
     if (fence.p.length) { const [a, b] = Tex.wall2('fence', 71); A(fence, { map: a, bumpMap: b, bumpScale: .04, roughness: .6, metalness: .35 }); } A(this.props[k], { map: grime, roughness: .6, metalness: .25 });
-    if (this.glow[k].p.length) { const m = this.glow[k].mesh(new THREE.MeshBasicMaterial({ vertexColors: true })); m.castShadow = false; G.add(m); }
-    if (k === YARD) buildYard(this, G); if (this.seats[k]) this.pupils(k, G); this.decals(k); this.buildDoors(k); this.props[k] = new Batch(this); this.glow[k] = new Batch(this);
+    if (this.glow[k].p.length) { const m = this.glow[k].mesh(new THREE.MeshBasicMaterial({ vertexColors: true })); m.children.forEach(q => { q.castShadow = false; }); G.add(m); }
+    if (k === DRAIN) this.water(G); if (k === YARD) buildYard(this, G); if (this.seats[k]) this.pupils(k, G); this.decals(k); this.buildDoors(k); this.props[k] = new Batch(this); this.glow[k] = new Batch(this);
   }
   dropZone(k) { if (this.built[k] !== true) return; const G = this.zoneGroups[k]; this.built[k] = 'gone'; disposeTree(G); G.clear(); for (const d of this.doors) if (zoneOf(d.j) === k) d.leaves = null; }
   box(k, x, y, z, w, h, d, col, glow) { this.props[k].later(new THREE.BoxGeometry(w, h, d), new THREE.Matrix4().makeTranslation(x, y, z), col, glow); }
@@ -355,8 +383,8 @@ class World {
         const p = new THREE.Mesh(new THREE.BoxGeometry(.16, .26, .05), pad); p.position.set(.94, 1.25, s * (T / 2 + .03)); g.add(p);
         const l = new THREE.Mesh(new THREE.BoxGeometry(.1, .04, .02), led); l.position.set(.94, 1.33, s * (T / 2 + .06)); g.add(l);
       }
-      const need = d.lvl ? tr(`需要 ${d.lvl} 級門禁卡`, `Level ${d.lvl} keycard`) : tr('一般通行', 'Open access'), txt = d.gate === 'D' ? [tr('坑道出口', 'Tunnel exit'), tr('需要四位數密碼', '4-digit code')] : d.gate === 'E' ? [tr('未開放區域', 'Unopened Area'), tr('禁止進入', 'DO NOT ENTER')] : d.gate ? [tr(`往${zname(k + 1)}`, `To ${zname(k + 1)}`), need] : d.room ? [`${d.room.label} ${rname(d.room)}`, need] : null;
-      if (txt) { const s = new THREE.Mesh(new THREE.PlaneGeometry(1.5, .4), liveMat({ map: Tex.text([[txt[0], 58, 46], [txt[1], 34, 100]], 512, 136, '#e4dfd2', '#1b1a19', this.cardCol[d.gate > 'C' ? 3 : d.lvl]) }, { value: new THREE.Color(.5, .5, .48) })); const out = d.side ? (d.axis === 'x' ? d.side[1] : d.side[0]) : -1; s.position.set(0, 2.6, out * (T / 2 + .012)); if (out < 0) s.rotation.y = Math.PI; g.add(s); }
+      const need = d.lvl ? tr(`需要 ${d.lvl} 級門禁卡`, `Level ${d.lvl} keycard`) : tr('一般通行', 'Open access'), txt = d.gate === 'E' ? [tr('坑道出口', 'Tunnel exit'), tr('需要四位數密碼', '4-digit code')] : d.gate === 'C' ? [tr('往國家禁物庫', 'To the Forbidden Vault'), tr('掌紋辨識，限研究人員', 'Palm scan, staff only')] : d.gate === 'F' ? [tr('洩洪門，通往舊校園', 'Floodgate to the campus'), tr('水位過高時上鎖', 'Locked at high water')] : d.gate === 'G' ? [tr('未開放區域', 'Unopened Area'), tr('禁止進入', 'DO NOT ENTER')] : d.gate ? [tr(`往${zname(k + 1)}`, `To ${zname(k + 1)}`), need] : d.room ? [`${d.room.label} ${rname(d.room)}`, need] : null;
+      if (txt) { const s = new THREE.Mesh(new THREE.PlaneGeometry(1.5, .4), liveMat({ map: Tex.text([[txt[0], 58, 46], [txt[1], 34, 100]], 512, 136, '#e4dfd2', '#1b1a19', this.cardCol[d.gate && !d.lvl ? 3 : d.lvl]) }, { value: new THREE.Color(.5, .5, .48) })); const out = d.side ? (d.axis === 'x' ? d.side[1] : d.side[0]) : -1; s.position.set(0, 2.6, out * (T / 2 + .012)); if (out < 0) s.rotation.y = Math.PI; g.add(s); }
       d.leaves.forEach((l, i) => l.position.x = (i ? 1 : -1) * (.38 + d.t * .74)); this.zoneGroups[k].add(g); this.ambient(d.x, d.z, m.uB.value); this.paintLed(d);
     }
   }
@@ -386,12 +414,12 @@ class World {
       const J = zoneTop(k), c = [], put = [];
       for (let j = J; j < J + ZI; j++) for (let i = 1; i < W - 1; i++) if (this.at(i, j) === HALL && !this.block[j * W + i] && !((i - 1) % 6 === 0 && (j - J) % 6 === 0) && !DIRS.some(([a, b]) => this.at(i + a, j + b) === DOOR)) { const ds = DIRS.filter(([a, b]) => this.at(i + a, j + b) === WALL); if (ds.length) c.push({ i, j, n: r.pick(ds).map(v => -v) }); }
       const near = k ? [this.gateX[k - 1], J] : [4 + 6 * this.start.blocks[0][0], J + 3], m = c.slice().sort((a, b) => Math.hypot(a.i - near[0], a.j - near[1]) - Math.hypot(b.i - near[0], b.j - near[1]))[0]; put.push(m); this.piece('map', m, null);
-      const extra = [['phone', 'clock'], ['phone', 'radio'], ['radio', 'phone'], ['radio', 'phone'], ['phone', 'radio'], ['clock', 'phone', 'clock']][k].slice();
-      for (const s of r.shuffle(c)) { if (put.some(p => Math.abs(p.i - s.i) + Math.abs(p.j - s.j) < 4)) continue; if (put.length > 22) break; put.push(s); this.piece(extra.length ? extra.pop() : put.length <= 13 ? 'locker' : r.pick(k === 3 ? ['barrel', 'bench'] : ['pipes', 'barrel', 'bench', 'pipes']), s, null); }
-      if (k < 3) for (let y = 0; y <= BY; y++) for (let i = 1; i < W - 1; i++) { const j = J + 6 * y; if (this.at(i, j) !== HALL) continue; const z = (j + .5) * T - .85; this.box(k, (i + .5) * T, H - .22, z, T, .14, .14, ['#7d807a', '#6d3a30', '#44505a'][k]); this.box(k, (i + .5) * T, H - .16, z + .22, T, .07, .07, '#4b4c49'); if (i % 3 === 0) this.box(k, (i + .5) * T, H - .12, z + .1, .06, .24, .5, '#2b2b2a'); }
-      if (k === 3) for (let j = J; j < J + ZI; j++) for (let i = 1; i < W - 1; i++) { const a = (i - 1) % 6, b = (j - J) % 6; if (this.at(i, j) !== HALL || (a && b) || (!a && !b) || (a + b) % 3 !== 2) continue; const x = (i + .5) * T, z = (j + .5) * T, al = !b, w = '#3d2a1a'; for (const q of [-1.08, 1.08]) this.box(k, al ? x : x + q, H / 2, al ? z + q : z, .17, H, .17, w); this.box(k, x, H - .12, z, al ? .2 : T, .2, al ? T : .2, w); }
+      const extra = [['phone', 'clock', 'ext', 'sunpic', 'sunpic', 'sunpic', 'frontdoor', 'fuse', 'ext'], ['phone', 'radio', 'ext', 'fuse', 'cctv'], ['ext', 'phone', 'fuse', 'ext', 'scope'], ['radio', 'phone', 'ext', 'fuse', 'incense'], ['radio', 'phone', 'incense', 'ext', 'fuse'], ['phone', 'radio', 'incense', 'fuse'], ['phone', 'radio', 'clock', 'incense'], ['clock', 'phone', 'clock', 'sunpic', 'sunpic']][k].slice();
+      for (const s of r.shuffle(c)) { if (put.some(p => Math.abs(p.i - s.i) + Math.abs(p.j - s.j) < 4)) continue; if (put.length > 38) break; put.push(s); this.piece(extra.length ? extra.pop() : put.length <= 25 ? 'locker' : r.pick(k === TUN ? ['barrel', 'bench'] : ['pipes', 'barrel', 'bench', 'pipes']), s, null); }
+      if (ZONES[k].pipe) for (let y = 0; y <= BY; y++) for (let i = 1; i < W - 1; i++) { const j = J + 6 * y; if (this.at(i, j) !== HALL) continue; const z = (j + .5) * T - .85; this.box(k, (i + .5) * T, H - .22, z, T, .14, .14, ZONES[k].pipe); this.box(k, (i + .5) * T, H - .16, z + .22, T, .07, .07, '#4b4c49'); if (i % 3 === 0) this.box(k, (i + .5) * T, H - .12, z + .1, .06, .24, .5, '#2b2b2a'); }
+      if (k === TUN) for (let j = J; j < J + ZI; j++) for (let i = 1; i < W - 1; i++) { const a = (i - 1) % 6, b = (j - J) % 6; if (this.at(i, j) !== HALL || (a && b) || (!a && !b) || (a + b) % 3 !== 2) continue; const x = (i + .5) * T, z = (j + .5) * T, al = !b, w = '#3d2a1a'; for (const q of [-1.08, 1.08]) this.box(k, al ? x : x + q, H / 2, al ? z + q : z, .17, H, .17, w); this.box(k, x, H - .12, z, al ? .2 : T, .2, al ? T : .2, w); }
     }
-    const g = [1, 7, 13, 19, 25, 31].filter(v => Math.abs(v - this.gateX[YARD]) > 8)[0]; this.exit = { x: (g + .5) * T, z: (zoneTop(YARD) + ZI - .8) * T }; this.uses.push({ kind: 'scooter', x: this.exit.x, y: .8, z: this.exit.z, zone: YARD });
+    const g = [1, 7, 13, 19, 25, 31, 37].filter(v => Math.abs(v - this.gateX[YARD]) > 8)[0]; this.exit = { x: (g + .5) * T, z: (zoneTop(YARD) + ZI - .8) * T }; this.uses.push({ kind: 'scooter', x: this.exit.x, y: .8, z: this.exit.z, zone: YARD });
     for (const q of this.rides) if (q.kind === 'god') this.uses.push({ kind: 'shrine', x: q.x, y: 1.1, z: q.z - T * .45, zone: YARD }); else if (q.kind === 'stage') this.uses.push({ kind: 'bell', x: q.x + T * 1.9, y: 1.5, z: q.z + T * .3, zone: YARD });
     this.uses.forEach((u, i) => u.id = i);
   }
@@ -417,6 +445,18 @@ class World {
       case 'morgue': B(0, 1.1, .4, 2.2, 2.2, .8, '#6b7272'); for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) { const o = r() < .12; B((a - 1) * .72, .4 + b * .7, o ? 1.05 : .81, .66, .62, .03, '#8f9694'); if (o) B((a - 1) * .72, .25 + b * .7, .9, .56, .05, .3, '#777'); B((a - 1) * .72, .52 + b * .7, o ? 1.08 : .84, .2, .03, .03, '#222'); } C(0, .4, 2.2, .8, 2.2); use('search', 0, 1.1, .8); break;
       case 'bunk': for (const y of [.45, 1.35]) { B(0, y, .5, 2.1, .06, .9, '#4b3622'); B(0, y + .07, .5, 2, .08, .84, '#7a7055'); if (r() < .4) B(.2, y + .13, .5, .9, .07, .6, '#4f4d38'); } for (const u of [-1.02, 1.02]) for (const d of [.08, .92]) B(u, .95, d, .08, 1.9, .08, '#3b2a1a'); C(0, .5, 2.1, .92, 1.6); spot(.6, .58, .6); break;
       case 'altar': B(0, .5, .45, 1.9, 1, .75, '#5e100d'); B(0, 1.01, .45, 2, .05, .85, '#3b0a08'); plane(0, 1.95, .04, 1.2, 1.2, Tex.text([['囍', 400, 262, 56]], 512, 512, '#6d0d0a', '#c79a3c')); for (const u of [-.75, .75]) { cyl(u, 1.2, .4, .05, .34, '#8e1a14'); L(u, 1.41, .4, .02, .07, .02, '#ffb25a'); } B(0, 1.09, .5, .3, .1, .3, '#a07a30'); C(0, .45, 2, .85, 1.05); use('altar', 0, 1.1, .6); spot(.35, 1.05, .6); break;
+      case 'cctv': B(0, .74, .42, 1.8, .05, .78, '#3d3f3f'); B(0, .36, .3, 1.7, .72, .4, '#2c2e2e'); for (let a = 0; a < 3; a++) for (let b = 0; b < 2; b++) { B((a - 1) * .58, 1.12 + b * .42, .2, .54, .38, .1, '#151616'); L((a - 1) * .58, 1.12 + b * .42, .253, .48, .32, .004, '#5d7a74'); } B(0, .79, .6, .6, .03, .22, '#1a1b1b'); C(0, .42, 1.8, .78, 1.9); use('cctv', 0, 1, .6); if (room) spot(.62, .78, .6); break;
+      case 'ext': B(0, 1.05, .05, .4, .8, .06, '#8a8578'); cyl(0, .95, .17, .085, .5, '#a32018'); cyl(0, 1.24, .17, .035, .09, '#1a1a1a'); B(.05, 1.3, .2, .14, .03, .03, '#1a1a1a'); plane(0, 1.62, .05, .4, .16, Tex.text([[tr('滅火器', 'EXTINGUISHER'), tr(1, 0) ? 40 : 26, 34, 14]], 200, 68, '#8e2018', '#efe8d8')); use('ext', 0, 1.05, .2); break;
+      case 'fuse': B(0, 1.45, .08, .6, .85, .14, '#5f6a66'); B(0, 1.45, .155, .5, .74, .01, '#79857f'); for (let q = 0; q < 6; q++) B(-.14 + (q % 3) * .14, 1.55 - Math.floor(q / 3) * .22, .17, .07, .13, .03, '#1c1d1d'); plane(0, 2, .05, .5, .16, Tex.text([[tr('配電箱', 'BREAKER'), tr(1, 0) ? 44 : 34, 34, 14]], 200, 68, '#c9a227', '#1a1917')); use('fuse', 0, 1.45, .2); break;
+      case 'sunpic': { const [x, z] = P(0, .04); this.pics.push({ x, z, a: Math.atan2(nx, nz), fx: P(0, 1)[0], fz: P(0, 1)[1], zone: k }); plane(0, 2.62, .04, 1.7, .2, Tex.text([[tr('革命尚未成功　同志仍須努力', 'THE WORK IS NOT YET DONE'), tr(1, 0) ? 42 : 40, 38, 24]], 640, 76, '#5b1712', '#d8c27a')); break; }
+      case 'frontdoor': B(0, 1.2, .06, 2.3, 2.4, .1, '#4d5250'); for (let q = 0; q < 14; q++) B(0, .12 + q * .17, .125, 2.24, .03, .03, '#6d736f'); B(0, .06, .16, 2.3, .12, .12, '#2b2d2c'); plane(0, 2.62, .05, 1.9, .28, Tex.text([[tr('大門　二十三時落鎖', 'MAIN ENTRANCE  LOCKS 23:00'), tr(1, 0) ? 58 : 44, 50, 26]], 680, 100, '#8e2018', '#efe8d8')); use('frontdoor', 0, 1.2, .2); break;
+      case 'mic': B(0, .74, .4, 1.5, .05, .72, '#4b4d4b'); B(0, .36, .35, 1.4, .72, .5, '#33302b'); B(-.3, .95, .25, .7, .36, .3, '#23262a'); for (let q = 0; q < 6; q++) L(-.56 + q * .1, 1.02, .405, .05, .05, .01, q % 2 ? '#c9803a' : '#7fae9f'); cyl(.4, .86, .5, .012, .26, '#8d9090'); cyl(.4, 1.02, .5, .035, .1, '#1a1a1a'); C(0, .4, 1.5, .74, 1.1); use('mic', .3, 1, .5); if (room) spot(.6, .78, .55); break;
+      case 'scope': B(0, .85, .38, 1.3, .06, .7, '#a9ada6'); B(0, .41, .35, 1.2, .82, .6, '#5f6663'); B(0, .9, .36, .22, .04, .28, '#1c1d1d'); B(0, 1.05, .28, .06, .3, .07, '#1c1d1d'); { const [x, z] = P(0, .38); this.props[k].later(new THREE.CylinderGeometry(.03, .025, .28, 12), new THREE.Matrix4().makeRotationX(.4).setPosition(x, 1.18, z), '#d8d2c2'); } C(0, .38, 1.3, .7, 1); use('scope', 0, 1.05, .4); if (room) spot(.45, .89, .4); break;
+      case 'copier': B(0, .5, .4, .95, 1, .7, '#a8a698'); B(0, 1.03, .4, .98, .07, .72, '#6c6d68'); L(0, 1.07, .72, .6, .012, .05, '#9ff0c0'); B(.3, 1.1, .7, .24, .06, .12, '#22262a'); C(0, .4, .95, .72, 1.1); use('copier', 0, 1.05, .5); if (room) spot(-.3, 1.08, .4); break;
+      case 'fridge': B(0, .95, .38, .8, 1.9, .72, '#b9bab0'); B(0, 1.32, .745, .78, 1.1, .015, '#c9cac0'); B(0, .4, .745, .78, .7, .015, '#c9cac0'); B(-.32, 1.2, .77, .03, .4, .03, '#555'); C(0, .38, .82, .74, 1.9); use('fridge', 0, 1.2, .7); break;
+      case 'incense': B(0, .45, .35, .9, .9, .55, '#5e1a12'); B(0, .92, .35, 1, .05, .62, '#7a2a1c'); cyl(0, 1.03, .38, .13, .18, '#9a7434', 18); for (let q = 0; q < 3; q++) { cyl(-.05 + q * .05, 1.22, .38, .005, .24, '#8a5a2a', 5); L(-.05 + q * .05, 1.345, .38, .012, .012, .012, '#ff7a3a'); } C(0, .35, .95, .6, 1); use('incense', 0, 1.05, .45); break;
+      case 'fortune': B(0, .45, .35, .9, .9, .55, '#5e1a12'); cyl(0, 1.06, .36, .1, .3, '#a87a34', 16); for (let q = 0; q < 7; q++) B(-.06 + q * .02, 1.26, .34 + (q % 3) * .025, .008, .2, .012, '#d8c28a'); C(0, .35, .95, .6, 1); use('fortune', 0, 1.1, .45); if (room) spot(.3, .92, .4); break;
+      case 'valve': { for (const [u, a] of [[-.5, .11], [.5, .11]]) cyl(u, H / 2, .2, a, H, '#4a5a4e', 14); B(0, 1.1, .2, 1.1, .16, .16, '#4a5a4e'); C(0, .2, 1.3, .4, 2.5); const w = new THREE.Group(), uB = { value: new THREE.Color(.05, .05, .04) }, m = liveMat({ color: lin('#b8322a'), roughness: .4, metalness: .4 }, uB); w.add(new THREE.Mesh(new THREE.TorusGeometry(.24, .028, 10, 28), m)); for (let q = 0; q < 2; q++) { const b = new THREE.Mesh(new THREE.BoxGeometry(.46, .035, .035), m); b.rotation.z = q * 1.571; w.add(b); } const [x, z] = P(0, .36); w.position.set(x, 1.1, z); w.rotation.y = Math.atan2(nx, nz); this.zoneGroups[k].add(w); if (!this.valves.some(v => v.room === room)) this.valves.push({ x, y: 1.1, z, wheel: w, uB, on: false, p: 0, room }); break; }
       case 'piano': B(0, .6, .35, 1.5, 1.2, .5, '#17110d'); B(0, .74, .68, 1.4, .06, .28, '#17110d'); B(0, .775, .7, 1.3, .012, .2, '#b9b09a'); for (let q = 0; q < 14; q++) B(-.6 + q * .09, .787, .66, .03, .014, .11, '#0c0a09'); C(0, .4, 1.5, .75, 1.2); break;
       case 'roll': B(0, .55, .4, .9, 1.1, .5, '#4a3a28'); B(0, 1.12, .42, 1, .05, .6, '#5b4832'); B(0, 1.16, .44, .3, .03, .4, '#7a1712'); plane(0, 2, .04, 1.1, .7, Tex.text([[tr('全班到齊', 'ALL PRESENT'), 88, 130, 40]], 480, 260, '#1d3226', '#b9b8a4')); C(0, .4, .95, .6, 1.15); use('roll', 0, 1.15, .45); break;
       case 'cof': B(0, .4, .55, 2.1, .7, .8, '#3a1f12'); B(0, .8, .55, 2.2, .1, .9, '#4b2a18'); C(0, .55, 2.2, .9, .9); spot(.5, .87, .6); break;
