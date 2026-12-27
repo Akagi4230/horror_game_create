@@ -3,7 +3,7 @@
 const DIFF = { easy: { name: ['簡單', 'Easy'], speed: .8, blink: 15, gaze: .7 }, normal: { name: ['標準', 'Normal'], speed: 1, blink: 11, gaze: 1 }, hard: { name: ['困難', 'Hard'], speed: 1.14, blink: 8, gaze: 1.45 } };
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // 每一區會用到的造型：進區之前先雕好，遊戲中才不會卡
-const WARM = [['wax', 'senior', 'imp', 'portrait', 'landlord', 'zhou'], ['listener', 'doll', 'hachi', 'lost'], ['stitch', 'skin', 'brood', 'mimic', 'upper', 'jia'], ['zombie', 'longneck', 'clown'], ['soldier', 'girl', 'bride', 'groom', 'fbride', 'mourner', 'huang'], ['drowned', 'fish', 'lin'], ['statue', 'moth', 'kuchi', 'lintou', 'lamp', 'raincoat'], ['instructor']];
+const WARM = [['wax', 'senior', 'imp', 'portrait', 'landlord', 'toilet', 'zhou'], ['listener', 'doll', 'hachi', 'lost', 'model'], ['stitch', 'skin', 'brood', 'mimic', 'upper', 'jia'], ['zombie', 'longneck', 'clown'], ['soldier', 'girl', 'bride', 'groom', 'fbride', 'mourner', 'huang'], ['drowned', 'fish', 'lin'], ['statue', 'moth', 'kuchi', 'lintou', 'lamp', 'raincoat', 'runner', 'pianist'], ['instructor', 'toilet']];
 
 // 每一區的調色：[亮部色偏, 暗部色偏, 泛光]
 const LOOKZ = [[[1, 1, .97], [0, .0027, .0036], .2], [[1.02, 1, .95], [.0036, .0018, 0], .24], [[.96, 1.02, .97], [0, .0045, .0023], .26], [[.96, 1, 1.04], [0, .0018, .0054], .24], [[1.04, .99, .92], [.0045, .0018, 0], .3], [[.96, 1.02, .98], [0, .0036, .0032], .24], [[.97, 1, 1.04], [0, .0023, .0063], .3], [[.99, 1, .92], [.0027, .0027, 0], .26]];
@@ -26,7 +26,7 @@ const Game = Object.assign({
     const work = () => { if (i < jobs.length) { jobs[i++](); $('load').textContent = tr('載入中 ', 'Loading ') + Math.round(i / jobs.length * 100) + '%'; setTimeout(work, 16); return; } this.state = 'lang'; $('load').hidden = true; $('langB').hidden = false; }; setTimeout(work, 60);
     let last = performance.now(); const tick = now => { requestAnimationFrame(tick); if (this.manual) return; const dt = Math.min(.05, (now - last) / 1000); last = now; this.autoQ(dt); this.step(dt); this.render(dt); }; requestAnimationFrame(tick);
   },
-  freshInv() { this.inv = { coin: 1, candy: 0, cake: 0, slipper: 0, snack: 0, bottle: 0, amulet: 0, red: 0, key: 0, gas: 0, helmet: 0, key5: 0, zongzi: 0, paper: 0, incense: 0, salt: 0, cracker: 0, glow: 0, bento: 0, ext: 0 }; this.hand = null; this.fx = { ward: 0, fog: 0, boost: 0, crash: 0, dry: 0, bright: 0, flick: 0, xray: 0, reveal: 0 }; },
+  freshInv() { this.inv = { coin: 1, candy: 0, cake: 0, slipper: 0, snack: 0, bottle: 0, amulet: 0, red: 0, key: 0, gas: 0, helmet: 0, key5: 0, zongzi: 0, paper: 0, incense: 0, salt: 0, cracker: 0, glow: 0, bento: 0, ext: 0, tissue: 0, heart: 0, baton: 0, sheet: 0, buoy: 0 }; this.hand = null; this.fx = { ward: 0, fog: 0, boost: 0, crash: 0, dry: 0, bright: 0, flick: 0, xray: 0, reveal: 0, calm: 0 }; },
   warm(names) { for (const n of names) { const h = LOOKS[n]({ value: new THREE.Color() }); disposeTree(h.root); if (h.far) disposeTree(h.far); } },
   resize() { const s = $('stage'), w = s.clientWidth || 1, h = s.clientHeight || 1; this.asp = w / h; this.R.setPixelRatio(this.res * this.opt.q); this.R.setSize(w, h, false); this.cam.aspect = w / h; this.cam.fov = w < h ? 82 : 72; if (this.state === 'title') this.cam.setViewOffset(w, h, w > 640 ? -w * .2 : 0, w > 640 ? 0 : h * .16, w, h); else this.cam.clearViewOffset(); this.cam.updateProjectionMatrix(); },
   applyOpt() { this.expo(); if (Gfx.level !== this.opt.gfx) this.setGfx(this.opt.gfx); this.gfxText(); Sound.setVol(this.opt.vol); for (const k of ['sens', 'vol', 'bright']) $('o-' + k).value = this.opt[k]; try { localStorage.setItem('lab7.opt', JSON.stringify(this.opt)); } catch (e) { } },
@@ -69,14 +69,14 @@ const Game = Object.assign({
   arrive(k) {
     this.zone = k; const w = this.world; this.clearMobs(); this.outdoor(k === YARD); if (k && k < FORB) for (const d of w.doors) if (d.inner === k - 1 || d.gate === 'ABCDEF'[k - 1]) { if (d.open) this.setDoor(d, false); d.unlocked = false; d.sealed = true; if (d.leaves) w.paintLed(d); }
     const p = this.p, c = p.card, A = [
-      () => { this.addMob(Portrait, 0); this.addMob(Landlord, 9); if (c > 0) { this.addMob(Wax, 9); this.addMob(Senior, 12); } if (c > 1) this.addMob(Imp, 12); },
-      () => { this.addMob(Listener, 14); this.addMob(Doll, 8); this.addMob(Lost, 14); if (w.gens.some(g => g.on)) this.addMob(Hachi, 13); },
+      () => { this.addMob(Portrait, 0); this.addMob(Landlord, 9); this.addMob(Toilet, 0); if (c > 0) { this.addMob(Wax, 9); this.addMob(Senior, 12); } if (c > 1) this.addMob(Imp, 12); },
+      () => { this.addMob(Listener, 14); this.addMob(Doll, 8); this.addMob(Lost, 14); this.addMob(Model, 12); if (w.gens.some(g => g.on)) this.addMob(Hachi, 13); },
       () => { this.addMob(Stitch, 16); this.addMob(Skin, 9); this.addMob(Skin, 16); this.addMob(Brood, 14); this.addMob(Mimic, 14); this.addMob(Upper, 12); },
       () => { this.addMob(Zombie, 14); this.addMob(Clown, 12); if (c > 3) this.addMob(LongNeck, 12); },
       () => { this.addMob(Troop, 14); this.addMob(Girl, 14); this.addMob(Funeral, 16); this.addMob(Groom, 14); if (this.inv.red) this.addMob(Bride, 12); },
       () => { this.addMob(Drowned, 12); this.addMob(Fish, 10); this.addMob(Imp, 14); },
-      () => { this.addMob(Statue, 9); this.addMob(Moth, 0); this.addMob(Kuchi, 14); this.addMob(Lintou, 10); this.addMob(Lamp, 10); this.addMob(Raincoat, 16); },
-      () => { this.addMob(Instructor, 16); }]; A[k](); this.addFolk(k);
+      () => { this.addMob(Statue, 9); this.addMob(Moth, 0); this.addMob(Kuchi, 14); this.addMob(Lintou, 10); this.addMob(Lamp, 10); this.addMob(Raincoat, 16); this.addMob(Runner, 16); this.addMob(Pianist, 0); },
+      () => { this.addMob(Instructor, 16); this.addMob(Toilet, 0); }]; A[k](); this.addFolk(k);
     const L = [['夜間廣播：大門已於二十三時上鎖，早上六點開放。還留在研究所的人，請不要發出聲音。', 'Night broadcast: the main entrance was locked at 23:00 and will open at 06:00. Anyone still inside, please make no sound.'], ['夜間廣播：地下標本庫主電源中斷。', 'Night broadcast: main power failure in the Specimen Vault.'], ['夜間廣播：培育區的失敗品已全數銷毀。以上是三年前的錄音。', 'Night broadcast: all failed specimens in the Cultivation Wing have been destroyed. This recording is three years old.'], ['夜間廣播：禁物庫內請保持安靜，不要大口呼吸。', 'Night broadcast: please stay quiet in the Forbidden Vault, and breathe lightly.'], ['夜間廣播：坑道內請勿回頭，也不要撿拾任何東西。', 'Night broadcast: in the tunnels, do not look back and do not pick anything up.'], ['夜間廣播：排水道水位過高。請勿涉水。水裡的人不是同事。', 'Night broadcast: high water in the storm drains. Do not wade. The people in the water are not staff.'], ['風從山下吹上來，盆地的燈火都看得見。校門口停著一台機車。', 'Wind from below. You can see the lights of the basin. A motorbike is parked by the gate.'], ['沒有廣播。黑板上寫著今天的日期，和你的名字。', 'No broadcast here. On the blackboard: today\'s date, and your name.']]; this.say(tr(...L[k]), 7, k < YARD);
     const z = $('zone'); z.textContent = zname(k); z.classList.remove('on'); void z.offsetWidth; z.classList.add('on');
   },
@@ -100,6 +100,7 @@ const Game = Object.assign({
   },
   die(mob) {
     if (!['play', 'pad', 'ask'].includes(this.state)) return; const p = this.p;
+    if (mob.name === 'drowned' && this.inv.buoy > 0) { this.inv.buoy--; this.caught = null; mob.mad = false; mob.stun = 3; mob.spawnFar(14); this.fade = .8; Sound.splash(p); this.say(tr('救生圈把你拉回水面。水裡那隻手抓走的是救生圈。', 'The lifebuoy hauls you back to the surface. The hand in the water took it instead of you.'), 5); return; }
     if (this.inv.amulet > 0) { this.inv.amulet--; this.caught = null; if (p.hidden) this.leaveHide(); mob.mad = false; mob.stun = 2; if (mob.hunt) mob.hunt = 0; mob.spawnFar(14); this.fade = .9; this.shake = .8; Sound.sting(); Sound.crack(); this.say(tr('平安符燒成了灰。它不見了，暫時。', 'The amulet burns to ash. It is gone, for now.'), 5); return; }
     this.state = 'dying'; this.show(null); this.dieT = 0; this.killer = mob; p.hidden = null; Sound.death(); if (mob.name === 'troop') Sound.shot(); this.stats.deaths++; const s = store.get('auto'); if (s) { s.deaths = this.stats.deaths; s.time = this.stats.time; store.set('auto', s); } this.markDex(mob.name, 2);
     const a = Math.atan2(mob.x - p.x, mob.z - p.z), r = mob.name === 'instructor' ? .85 : mob.name === 'troop' ? .75 : mob.dieR || .56; mob.y = 0; mob.crawl = 0; mob.x = p.x + Math.sin(a) * r; mob.z = p.z + Math.cos(a) * r; mob.dir = a + Math.PI; if (mob.face2) mob.face2(true); if (mob.h && mob.h.veil) mob.h.veil.visible = false; mob.sync(0); mob.root.position.y = mob.dieY || 0; if (mob.dieScene) mob.dieScene();
