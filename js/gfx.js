@@ -5,7 +5,7 @@ float vh(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract(
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(vh(i),vh(i+vec2(1,0)),f.x),mix(vh(i+vec2(0,1)),vh(i+vec2(1,1)),f.x),f.y);}
 float puddle(vec2 p,float w){float n=vn(p*.55)*.58+vn(p*1.35+7.)*.3+vn(p*4.3)*.12,t=mix(.8,.42,w);return smoothstep(t,t+.07,n);}`;
 // 每一區地面的濕度：積水與倒影都看這個值
-const WET = [.42, .55, .6, .3, .5, .8, .58, .55];
+const WET = [0, .55, .6, .3, .5, .8, .58, .55];
 
 const Gfx = {
   ok: false, level: 2, wet: .4, tint: [1, 1, 1], lift: [0, 0, 0], names: [['低', 'Low'], ['中', 'Medium'], ['高', 'High']],

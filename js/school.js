@@ -8,8 +8,8 @@ Object.assign(LOOKS, {
     const g = new THREE.Group(), O = (geo, c, x, y, z, sx, sy, sz, rx = 0, rz = 0) => { const m = part(geo, liveMat({ color: lin(c), roughness: .18 }, u), x, y, z, sx, sy, sz); m.rotation.set(rx, 0, rz); m.castShadow = false; g.add(m); return m; }, sp = new THREE.SphereGeometry(1, 20, 14);
     for (const s of [-1, 1]) O(sp, s < 0 ? '#8a3a34' : '#93423a', s * .043 + .016, .105, .062, .034, .07, .036, 0, s * .12); O(sp, '#4f1a12', .012, .005, .07, .066, .03, .036, 0, .15); O(sp, '#5b7a3a', .036, -.012, .1, .012, .02, .012);
     for (let i = 0; i < 15; i++) { const a = i * 1.3; O(new THREE.TorusGeometry(.018, .0095, 8, 14), i % 2 ? '#b07a66' : '#a56c58', .012 + Math.sin(a) * .034, -.058 - (i % 5) * .013, .072 + Math.cos(a * 2) * .008, 1, 1, 1, a, a * 2); }
-    for (let i = 0; i < 5; i++) { const t = O(new THREE.TorusGeometry(.078 - i * .003, .0058, 7, 20, 1.9), '#cfc4a4', .012, .165 - i * .03, .03, 1, .72, 1, 1.25, 0); t.rotation.z = -.4; }
-    h.heart = new THREE.Group(); const hm = liveMat({ color: lin('#a01c14'), roughness: .15, emissive: lin('#3a0604'), emissiveIntensity: .4 }, u); h.heart.add(part(new THREE.SphereGeometry(.03, 18, 14), hm, 0, 0, 0, 1, 1.25, .9), part(new THREE.CylinderGeometry(.008, .01, .05, 10), hm, .008, .042, 0)); h.heart.position.set(-.005, .085, .1); h.heart.visible = false; g.add(h.heart); h.B.chest.add(g);
+    for (let i = 0; i < 0; i++) { const t = O(new THREE.TorusGeometry(.078 - i * .003, .0058, 7, 20, 1.9), '#cfc4a4', .012, .165 - i * .03, .03, 1, .72, 1, 1.25, 0); t.rotation.z = -.4; }
+    h.heart = new THREE.Group(); const hm = liveMat({ color: lin('#a01c14'), roughness: .15, emissive: lin('#3a0604'), emissiveIntensity: .4 }, u); h.heart.add(part(new THREE.SphereGeometry(.03, 18, 14), hm, 0, 0, 0, 1, 1.25, .9), part(new THREE.CylinderGeometry(.008, .01, .05, 10), hm, .008, .042, 0)); h.heart.position.set(-.005, .085, .1); h.heart.visible = false; g.add(h.heart); O(sp, '#1a0504', .012, .04, .022, .08, .165, .045); g.position.set(0, -.12, .062); h.B.chest.add(g);
     const st = part(new THREE.CylinderGeometry(.2, .22, .04, 32), liveMat({ color: lin('#1d1712'), roughness: .4 }, u), 0, .02, 0); h.base = st; h.root.add(st); return h;
   },
   /* 廁所裡的人：濕透的舊制服，上半身雪白、下半身染紅，手很長 */
@@ -19,7 +19,7 @@ Object.assign(LOOKS, {
   /* 跑操場的學生：體育服、號碼布，跑了四十幾年 */
   runner(u) {
     const h = human('runner', u, { leg: .5, tor: .47, sh: .158, arm: .32, nk: .11, w: .78, waist: .078, chest: .112, skin: '#8a7a6a', cloth: '#b9b5a4', trousers: '#1d2c46', shoes: '#8d897a', fm: { rough: .3, vein: .9, wet: .9, sss: .5 }, dress: { top: .95, hem: .86, waist: .08, r1: .118, r2: .165, folds: 9, fold: .05, sleeve: .5, collar: 0, inf: .02, stain: .8, dirt: '#4a3826', paint: (x, y, z, c, P) => { const b = Math.abs(y - P.neck[1] + .02); if (b < .018) c.copy(lin('#1f2f4a')); } }, hands: { nail: .7, long: 1.1 }, head: { eye: 1.6, sock: 1.1, iris: 'live', open: 1.25, gaunt: 1.15, teeth: 13, mouth: .032, brow: .8, color: '#8f7d6c', lip: '#4a2420', dark: '#2a1410' } });
-    hairCap(h, 'runner', u, '#12100e', { fringe: .004 }); const bib = part(new THREE.PlaneGeometry(.17, .13), liveMat({ map: Tex.text([['45', 92, 66, 34]], 170, 130, '#c9c4b0', '#1a1816'), side: 2, roughness: .9 }, u), 0, .02, .137); bib.rotation.x = -.06; bib.castShadow = false; h.B.chest.add(bib); return h;
+    hairCap(h, 'runner', u, '#12100e', { fringe: .004 }); const bib = part(new THREE.PlaneGeometry(.17, .13), liveMat({ map: Tex.text([['45', 92, 66, 34]], 170, 130, '#c9c4b0', '#1a1816'), side: 2, roughness: .9 }, u), 0, .0, .152); bib.rotation.x = -.1; bib.castShadow = false; h.B.chest.add(bib); return h;
   },
   /* 彈琴的老師：墨綠旗袍、髮髻，眼睛被縫起來，手指很長 */
   pianist(u) {

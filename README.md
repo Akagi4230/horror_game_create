@@ -10,6 +10,15 @@
 
 A first-person 3D horror escape game that runs in the browser, on desktop and mobile, in Chinese and English. It is set near Wushe in Nantou, Taiwan, on ground that has been an Indigenous village, a Japanese village, an army camp, a high school, a store for banned books and objects, and now an institute of biology. Eight zones, 36 monsters that each follow their own rule, 57 documents, four living people who will not see the morning, and three endings.
 
+## 實際畫面 Screenshots
+
+| | |
+| --- | --- |
+| ![研究棟走廊](docs/res-hall.jpg) | ![培育區](docs/lab.jpg) |
+| ![國家禁物庫](docs/vault.jpg) | ![舊軍用坑道](docs/tunnel.jpg) |
+| ![鬼學姐](docs/senior.jpg) | ![裂口女](docs/kuchi.jpg) |
+| ![異形教官](docs/instructor.jpg) | ![黃色雨衣](docs/raincoat.jpg) |
+
 建議戴耳機。含突然的巨響、閃爍與驚嚇畫面。
 Headphones recommended. Contains sudden loud sounds, flashing and jump scares.
 
@@ -51,5 +60,6 @@ This game is released under [CC BY-SA 3.0](https://creativecommons.org/licenses/
 - [SCP-173 "The Sculpture"](https://scp-wiki.wikidot.com/scp-173) by Moto42 (rule only, original design)
 
 3D 使用 [three.js](https://threejs.org/) r128（MIT，見 `lib/three-LICENSE.txt`）。
+人物的基礎模型與部分衣服、頭髮、皮膚材質改自 [MakeHuman](http://www.makehumancommunity.org/)（CC0）。Base human meshes and some clothes, hair and skin textures are adapted from MakeHuman (CC0).
 畫像與銅像取材自台灣校園怪談，與歷史人物的真實言行無關。The portrait and the statue come from Taiwanese school ghost stories and do not depict the real words or deeds of historical figures.
 故事設定在南投霧社附近，但是霧嶺、村莊與屠村事件、學校、研究所與所有人物皆為虛構，與霧社事件及任何真實部落、學校無關。The story is set near Wushe, Nantou, but Wuling, its village and the massacre, the school, the institute and all characters are fictional and not based on the Wushe Incident or any real community.
