@@ -297,8 +297,9 @@ class Troop extends Asker {
   spawnFar(f) { super.spawnFar(f); this.trail = [{ x: this.x, z: this.z }]; }
   update(dt) {
     this.moving = false; const g = this.g, p = g.p, r = this.approach(dt, 1.55, 4.2); if (this.cool > 0 && !this.mad && this.waitT > .4) this.waitT = .4;
-    if (r === 'ask') { this.meet(tr('皮靴聲停了。領口上面什麼都沒有。', 'The boots stop. There is nothing above the collars.'), 3); const w = this.w.word, o = [w, WRONG, WRONG + 1].sort(() => Math.random() - .5); g.ask(tr('「口令！」', '"Password!"'), o.map(i => [tr(...WORDS[i]), i === w ? 1 : 0]), 8, v => { if (v === 1) { g.say(tr('他們敬了禮，繼續往前走。', 'They salute and march on.'), 4); Sound.boots(this); this.cool = 60; } else { g.say(tr('槍栓拉動的聲音。', 'Rifle bolts slide back.'), 3); this.rageUp(); } }); }
-    if (!p.hidden) for (const h of this.men) if (h.wx != null && Math.hypot(h.wx - p.x, h.wz - p.z) < .75 && this.w.los(h.wx, h.wz, p.x, p.z, 9)) { this.kill(); return; }
+    if (r === 'ask') { this.meet(tr('皮靴聲停了。領口上面什麼都沒有。', 'The boots stop. There is nothing above the collars.'), 3); const w = this.w.word, o = [w, WRONG, WRONG + 1].sort(() => Math.random() - .5); g.ask(tr('「口令！」', '"Password!"'), o.map(i => [tr(...WORDS[i]), i === w ? 1 : 0]), 8, v => { if (v === 1) { g.say(tr('他們敬了禮，繼續往前走。', 'They salute and march on.'), 4); Sound.boots(this); this.cool = 60; this.salute = 16; } else { g.say(tr('槍栓拉動的聲音。', 'Rifle bolts slide back.'), 3); this.rageUp(); } }); }
+    this.salute = (this.salute || 0) - dt; if (!p.hidden && this.salute < 0) for (const h of this.men)   // 答對口令後，隊伍從身邊走過不會撞死人
+      if (h.wx != null && Math.hypot(h.wx - p.x, h.wz - p.z) < .75 && this.w.los(h.wx, h.wz, p.x, p.z, 9)) { this.kill(); return; }
     const l = this.trail[0]; if (!l || Math.hypot(l.x - this.x, l.z - this.z) > .1) { this.trail.unshift({ x: this.x, z: this.z }); if (this.trail.length > 70) this.trail.pop(); } this.stT -= dt; if (this.stT < 0 && this.moving) { this.stT = this.mad ? .3 : .55; Sound.boots(this); } this.sync(dt);
   }
   footfall() { }
