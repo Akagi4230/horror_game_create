@@ -6,9 +6,9 @@
 
 你是生科所的研究生，臨時被派到南投霧社附近的山裡，從台14線轉進一條鄉道，開到底就是霧嶺。這裡先是原住民的村莊，後來是日本村、軍營、高中、收容禁書與禁物的地方，現在叫生物研究所。每出一次事，就換一塊招牌。守則說十一點後停止實驗，現在是凌晨一點四十七分。大門十一點就上鎖，保全在裡面睡死了，怎麼叫都不醒。你撿到一張地圖，研究所的另一邊還有一個出口。
 
-八區地圖、32 種各有規則的怪物、53 份文件、四個撐不到天亮的活人、三種結局。
+八區地圖、36 種各有規則的怪物、57 份文件、四個撐不到天亮的活人、三種結局。
 
-A first-person 3D horror escape game that runs in the browser, on desktop and mobile, in Chinese and English. It is set near Wushe in Nantou, Taiwan, on ground that has been an Indigenous village, a Japanese village, an army camp, a high school, a store for banned books and objects, and now an institute of biology. Eight zones, 32 monsters that each follow their own rule, 53 documents, four living people who will not see the morning, and three endings.
+A first-person 3D horror escape game that runs in the browser, on desktop and mobile, in Chinese and English. It is set near Wushe in Nantou, Taiwan, on ground that has been an Indigenous village, a Japanese village, an army camp, a high school, a store for banned books and objects, and now an institute of biology. Eight zones, 36 monsters that each follow their own rule, 57 documents, four living people who will not see the morning, and three endings.
 
 建議戴耳機。含突然的巨響、閃爍與驚嚇畫面。
 Headphones recommended. Contains sudden loud sounds, flashing and jump scares.
