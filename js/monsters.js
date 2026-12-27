@@ -82,8 +82,20 @@ class Walker extends Mob {
     this.tw = Math.max(0, (this.tw || 0) - dt); const q = this.tw > 0 ? (Math.sin(this.g.time * 61) > -.2 ? 1 : .25) : 0, j = ch ? .02 : .004, A = this.twA || [0, 0, 0], r = () => (Math.random() - .5) * j;
     H.rotation.set(this.lk[0] + A[0] * q + r(), this.lk[1] + A[1] * q + r(), this.lk[2] + A[2] * q + r()); if (this.arms && q) for (const { f, s } of this.arms) f.rotation.z = s * A[1] * .3; else if (this.arms) for (const { f } of this.arms) f.rotation.z *= .8;
   }
-  gait(dt, speed, stride) { this.alive(dt); const m = this.moving ? 1 : 0; this.amp = lerp(this.amp, m, Math.min(1, dt * 6)); const before = Math.sin(this.ph); this.ph += dt * speed * stride * m; if (m && Math.sign(before) !== Math.sign(Math.sin(this.ph))) this.footfall(); for (const { a, f, s } of this.legs) { const q = this.ph + (s > 0 ? Math.PI : 0); a.rotation.x = -Math.sin(q) * .55 * this.amp - .06; f.rotation.x = (Math.max(0, Math.cos(q)) * .85 + .06) * this.amp + .1; } this.body.position.y = -Math.abs(Math.sin(this.ph)) * .03 * this.amp - .01; this.body.rotation.z = Math.sin(this.ph) * .025 * this.amp; }
+  gait(dt, speed, stride) { this.alive(dt); const m = this.moving ? 1 : 0; this.amp = lerp(this.amp, m, Math.min(1, dt * 6)); const run = this.v_run = lerp(this.v_run || 0, m ? clamp((speed - 2.8) / 2.6, 0, 1) : 0, Math.min(1, dt * 5)), before = Math.sin(this.ph); this.ph += dt * speed * stride * m; if (m && Math.sign(before) !== Math.sign(Math.sin(this.ph))) this.footfall(); for (const { a, f, s } of this.legs) { const q = this.ph + (s > 0 ? Math.PI : 0); a.rotation.x = (-Math.sin(q) * (.55 + run * .32) - run * .16) * this.amp - .06; f.rotation.x = (Math.max(0, Math.cos(q)) * (.85 + run * .7) + .06 + Math.max(0, -Math.sin(q - .5)) * .12) * this.amp + .1; } this.body.position.y = (-Math.abs(Math.sin(this.ph)) * .03 + Math.abs(Math.cos(this.ph)) * .055 * run) * this.amp - .01; this.body.rotation.z = Math.sin(this.ph) * .025 * this.amp; }
   footfall() { Sound.step(this.stepV, this); }
+  sync(dt) { super.sync(dt); if (dt) this.flow(dt); }
+  /* 疊在每隻怪自己動作上的身體細節，只動胸、骨盆、上臂轉角與手掌：
+     呼吸起伏、走路時骨盆與肩膀反向扭轉、跑步前傾、轉彎時身體先轉、剛發現你的那一下抽直與顫抖、貼近時伸手亂抓 */
+  flow(dt) {
+    const B = this.h && this.h.B; if (!B || !B.chest || !B.chest.isBone || this.still === true) return; const g = this.g, t = g.time + (this.v_seed0 = this.v_seed0 || Math.random() * 50), k = Math.min(1, dt * 7), end = g.killer === this ? 0 : 1, amp = this.amp || 0, run = this.v_run || 0, S = Math.sin(this.ph || 0);
+    const hot = this.mad === true || ['chase', 'race', 'rage', 'scream'].includes(this.state); if (hot && !this.v_hot) this.v_spot = .7; this.v_hot = hot; this.v_spot = Math.max(0, (this.v_spot || 0) - dt); const e = this.v_spot > 0 ? 1 - this.v_spot / .7 : 1, up = e < 1 ? Math.sin(Math.min(1, e * 2.2) * Math.PI) : 0, sh = e < 1 ? (1 - e) * Math.sin(t * 47) * .07 : 0;
+    let tn = this.dir - (this.v_dir0 == null ? this.dir : this.v_dir0); this.v_dir0 = this.dir; tn = Math.atan2(Math.sin(tn), Math.cos(tn)) / Math.max(dt, .008); this.v_turn = lerp(this.v_turn || 0, clamp(tn * .09, -.32, .32), k);
+    const d = this.distTo(g.p), re = this.v_rch = lerp(this.v_rch || 0, hot && d < 2.8 && !g.p.hidden ? clamp((2.8 - d) / 1.6, 0, 1) : 0, k), br = Math.sin(t * (hot ? 3.4 : 1.25)) * (hot ? .02 : .014) * (1 - amp * .5), q = (this.v_fl = this.v_fl || [0, 0, 0, 0, 0]), to = [br - up * .3 + run * .13 + re * .16, S * -.13 * amp * (1 + run * .5) + this.v_turn, S * -.035 * amp + sh, S * .09 * amp, Math.cos(this.ph || 0) * .03 * amp]; if (this.stiff) to[0] *= .2;
+    for (let i = 0; i < 5; i++) q[i] = lerp(q[i], to[i] * end, i < 1 || e < 1 ? Math.min(1, dt * 14) : k); B.chest.rotation.set(q[0], q[1], q[2]); B.hip.rotation.set(0, q[3], q[4]);
+    // 殭屍的手永遠僵直往前伸，不跟著抓
+    if (!this.stiff) for (const { a, h, s } of this.arms || []) { const c = Math.sin(t * 11 + s * 1.7); a.rotation.y = s * (br * 2 + up * .45 + re * c * .3) * end; if (h) { h.rotation.x = lerp(h.rotation.x, (-.12 - amp * .06 * S * s - up * .7 - re * (.35 + c * .45)) * end, k); h.rotation.z = lerp(h.rotation.z, s * (hot ? .22 : .05) * end, k); } }
+  }
   // 手臂姿勢：x 往前抬、z 往外張、e 手肘
   armsTo(x, z, e, k, sw = 0) { z -= .2 * clamp(-x / 1.5, 0, 1); for (const { a, f, s } of this.arms) { a.rotation.x = lerp(a.rotation.x, x + Math.sin(this.ph + (s > 0 ? 0 : 3.1)) * sw, k); a.rotation.z = lerp(a.rotation.z, s * z, k); f.rotation.x = lerp(f.rotation.x, e, k); } }
   touch(r = .95) { const p = this.g.p; if (this.distTo(p) < r && !p.hidden && this.w.los(this.x, this.z, p.x, p.z, 9)) this.kill(); }
@@ -196,7 +208,7 @@ class Senior extends Walker {
 
 /* ───────── 殭屍學長：看不見，靠呼吸找人。憋氣他就停下來 ───────── */
 class Zombie extends Walker {
-  build() { this.use('zombie'); this.stepV = 0; this.state = 'roam'; this.t = 0; this.hopT = 1; this.air = 0; this.callT = 5; this.armsTo(-1.55, .02, -.04, 1); }
+  build() { this.use('zombie'); this.stiff = true; this.stepV = 0; this.state = 'roam'; this.t = 0; this.hopT = 1; this.air = 0; this.callT = 5; this.armsTo(-1.55, .02, -.04, 1); }
   update(dt) {
     const g = this.g, p = g.p, S = g.diff.speed, d = this.distTo(p), sm = !g.holding && !p.hidden && d < (p.speed > 3 ? 13 : 9) && (d < 3.2 || this.w.los(this.x, this.z, p.x, p.z)); this.hopT -= dt; this.moving = false;
     if (d < 10 && g.canSee(this, 1.5)) this.meet(tr(`是家瑋學長。他的眼睛早就爛了，靠呼吸找人。${isTouch ? '按住「憋氣」' : '按住 Q 憋氣'}。`, `It's Chia-wei. His eyes are long gone. He hunts by breath. Hold ${isTouch ? '"Breath"' : 'Q'} to hold yours.`), 6);

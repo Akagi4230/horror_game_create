@@ -82,7 +82,7 @@ const Tex = {
 };
 
 const clockTex = (h, m) => { const t = new THREE.CanvasTexture(Tex.canvas(256, 256, g => { g.fillStyle = '#1a1917'; g.fillRect(0, 0, 256, 256); g.fillStyle = '#d6cfbb'; g.beginPath(); g.arc(128, 128, 112, 0, 7); g.fill(); g.fillStyle = '#1a1917'; g.font = '700 26px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; for (let i = 1; i < 13; i++) g.fillText(i, 128 + Math.sin(i * .5236) * 90, 128 - Math.cos(i * .5236) * 90); const L = (a, l, w) => { g.lineWidth = w; g.strokeStyle = '#1a1917'; g.beginPath(); g.moveTo(128, 128); g.lineTo(128 + Math.sin(a) * l, 128 - Math.cos(a) * l); g.stroke(); }; L((h % 12 + m / 60) * .5236, 54, 9); L(m * .10472, 82, 5); })); t.encoding = THREE.sRGBEncoding; return t; };
-const disposeTree = G => G.traverse(o => { if (o.geometry && !o.geometry.keep) o.geometry.dispose(); if (o.material) { for (const k of ['map', 'bumpMap']) if (o.material[k] && !o.material[k].keep) o.material[k].dispose(); if (!o.material.keep) o.material.dispose(); } });
+const disposeTree = G => G.traverse(o => { if (o.geometry && !o.geometry.keep) o.geometry.dispose(); if (o.material) { for (const k of ['map', 'bumpMap', 'normalMap', 'roughnessMap']) if (o.material[k] && !o.material[k].keep) o.material[k].dispose(); if (!o.material.keep) o.material.dispose(); } });
 // 把許多小零件併成一個網格：[幾何, 矩陣, 顏色]
 function merge(list) { const P = [], N = [], C = [], v = new THREE.Vector3(), nm = new THREE.Matrix3(); for (const [g0, m, col] of list) { const g = g0.index ? g0.toNonIndexed() : g0, p = g.attributes.position, n = g.attributes.normal, c = lin(col); nm.getNormalMatrix(m); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(m); P.push(v.x, v.y, v.z); v.fromBufferAttribute(n, i).applyMatrix3(nm).normalize(); N.push(v.x, v.y, v.z); C.push(c.r, c.g, c.b); } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); return g; }
 const M4 = (...a) => new THREE.Matrix4().makeTranslation(...a);
@@ -93,7 +93,7 @@ function part(geo, mat, x = 0, y = 0, z = 0, sx = 1, sy = 1, sz = 1) { const m =
 // 靜態物件:每個頂點存三種光(穩定燈、閃爍燈、紅色緊急燈),用 uniform 控制開關
 const envOf = () => typeof Gfx !== 'undefined' && Gfx.envTex ? { envMap: Gfx.envTex } : {};
 function bakedMat(opts, u, wet = 0, amp = .0022, peel = 0, dirt = 1) {
-  const m = new THREE.MeshStandardMaterial(Object.assign({ vertexColors: true, roughness: .8, metalness: .05 }, envOf(), opts)); m.extensions = { derivatives: true };
+  opts = Object.assign({}, opts); const ao = opts.kitAO; delete opts.kitAO; const tx = !!opts.surf || !!ao, m = new THREE.MeshStandardMaterial(Object.assign({ vertexColors: true, roughness: .8, metalness: .05 }, envOf(), (delete opts.surf, opts))); m.customProgramCacheKey = () => [wet, amp, peel, dirt, tx].join(); m.extensions = { derivatives: true };
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, u);
     s.vertexShader = 'attribute vec3 aS;attribute vec3 aF;attribute float aE;uniform float uS,uF,uE;varying vec3 vB,vW,vN;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvW=position;vN=normal;vB=aS*uS+aF*uF+vec3(1.0,.07,.04)*aE*uE;');
@@ -102,16 +102,26 @@ function bakedMat(opts, u, wet = 0, amp = .0022, peel = 0, dirt = 1) {
 float pl(vec3 p){if(abs(vN.y)>.5)return 0.;vec2 a=abs(vN.x)>.6?p.zy:p.xy;a.x+=floor((abs(vN.x)>.6?p.x:p.z)/1.2+.5)*7.37;float n=vn(a*1.15+3.)*.5+vn(a*3.1)*.28+vn(a*9.)*.15+vn(a*27.)*.07,t=mix(.6,.68,smoothstep(.2,1.7,a.y))+smoothstep(1.9,2.5,a.y)*-.04;return smoothstep(t,t+.012,n)*${peel.toFixed(2)};}
 float mh(vec3 p){vec3 n=abs(vN);vec2 a=n.y>.6?p.xz:n.x>.6?p.zy:p.xy;return vn(a*7.)*.5+vn(a*23.)*.3+vn(a*71.)*.2;}
 ` + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
-gPud=${wet.toFixed(2)}>0.&&vN.y>.9?puddle(vW.xz,${wet.toFixed(2)}):0.;{vec3 n=abs(vN);vec2 a=n.y>.6?vW.xz:n.x>.6?vW.zy:vW.xy;float g=vn(a*.9)*.5+vn(a*3.7)*.3+vn(a*13.)*.2;diffuseColor.rgb*=mix(1.,.7+.6*g,${dirt.toFixed(2)});if(n.y<.5){float d=vn(vec2(a.x*9.,a.y*.6))*vn(vec2(a.x*2.3,3.));diffuseColor.rgb*=1.-.55*${dirt.toFixed(2)}*smoothstep(.3,.62,d);diffuseColor.rgb*=mix(vec3(1.),mix(vec3(.5,.46,.4),vec3(1.),smoothstep(0.,.55,vW.y+g*.35-.12)),${dirt.toFixed(2)});}diffuseColor.rgb*=1.-.5*gPud;}
+gPud=${wet.toFixed(2)}>0.&&vN.y>.9?puddle(vW.xz,${wet.toFixed(2)}):0.;{vec3 n=abs(vN);vec2 a=n.y>.6?vW.xz:n.x>.6?vW.zy:vW.xy;float g=vn(a*.9)*.5+vn(a*3.7)*.3+vn(a*13.)*.2;diffuseColor.rgb*=mix(1.,.7+.6*g,${dirt.toFixed(2)});if(n.y<.5){float d=vn(vec2(a.x*9.,a.y*.6))*vn(vec2(a.x*2.3,3.));diffuseColor.rgb*=1.-.55*${(tx ? 0 : dirt).toFixed(2)}*smoothstep(.3,.62,d);diffuseColor.rgb*=mix(vec3(1.),mix(vec3(.5,.46,.4),vec3(1.),smoothstep(0.,.55,vW.y+g*.35-.12)),${dirt.toFixed(2)});}diffuseColor.rgb*=1.-.5*gPud;}
 ${peel ? 'float gPl=pl(vW);{vec2 a=abs(vN.x)>.6?vW.zy:vW.xy;float q=vn(a*31.)*.5+vn(a*11.)*.5;q=mix(q,step(.12,fract(a.y*8.3))*step(.06,fract(a.x*3.9+step(.5,fract(a.y*4.15))*.5))*.75+q*.25,.55);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.165,.15,.13)*(.55+.9*q),gPl);}' : ''}`)
-      .replace('#include <roughnessmap_fragment>', `float roughnessFactor=clamp(roughness*(.55+.9*mh(vW)),.05,1.);roughnessFactor=mix(roughnessFactor,.05,gPud);`)
+      .replace('#include <roughnessmap_fragment>', `
+#ifdef USE_ROUGHNESSMAP
+vec3 gM=texture2D(roughnessMap,vUv).rgb;float roughnessFactor=clamp(gM.g*(.85+.3*mh(vW)),.05,1.);
+#else
+vec3 gM=vec3(1.);float roughnessFactor=clamp(roughness*(.55+.9*mh(vW)),.05,1.);
+#endif
+roughnessFactor=mix(roughnessFactor,.05,gPud);`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 {vec3 dx=dFdx(-vViewPosition),dy=dFdy(-vViewPosition);float fd=1.-smoothstep(2.,9.,vViewPosition.z),h0=(mh(vW)*${amp.toFixed(4)}${peel ? '-gPl*.006' : ''})*fd*(1.-gPud);vec2 dh=vec2(dFdx(h0),dFdy(h0));float lim=length(dx)*0.8;dh=clamp(dh,-lim,lim);vec3 q1=cross(dy,normal),q2=cross(normal,dx);float det=dot(dx,q1);normal=normalize(abs(det)*normal-sign(det)*(dh.x*q1+dh.y*q2));normal=normalize(mix(normal,geometryNormal,gPud));}`)
       .replace('#include <lights_fragment_end>', `#ifdef USE_ENVMAP
-iblIrradiance=vec3(0.);radiance*=vB*0.8;
+iblIrradiance=vec3(0.);radiance*=vB*0.8*gM.r;
 #endif
 #include <lights_fragment_end>
-reflectedLight.indirectDiffuse+=diffuseColor.rgb*vB;`);
+{vec3 bL=vB*gM.r;
+#ifdef USE_NORMALMAP
+{vec3 nd=inverseTransformDirection(normal,viewMatrix)-normalize(vN)*(gl_FrontFacing?1.:-1.);float lm=dot(vB,vec3(.33));vec3 px=dFdx(vW),py=dFdy(vW);vec3 g=px*dFdx(lm)/max(1e-6,dot(px,px))+py*dFdy(lm)/max(1e-6,dot(py,py));vec3 ld=vec3(0.,.55,0.)+clamp(g/(lm+.02)*1.1,-.9,.9);bL*=clamp(1.+1.5*dot(nd,ld),.35,1.9);}
+#endif
+reflectedLight.indirectDiffuse+=diffuseColor.rgb*bL;}`);
   };
   return m;
 }
@@ -204,7 +214,7 @@ const ROOM_TYPES = {
   shrine: [['神明廳', 'Shrine Room'], ['incense', 'bench', 'locker', 'fortune']]
 };
 const ZONES = [
-  { n: ['教學大樓（研究棟）', 'Classroom Block (Research Wing)'], f: '#a3a59c', lamp: [1, .99, .93], frame: '#7f8784', w: ['#d3d6cf', '#7da894'], c: '#b3b2aa', rg: .55, rf: .34, dim: 1, wear: 0, L: 'R', pipe: '#a3a69f' },
+  { n: ['教學大樓（研究棟）', 'Classroom Block (Research Wing)'], f: '#a3a59c', lamp: [.9, .97, 1], frame: '#7f8784', w: ['#d3d6cf', '#7da894'], c: '#b3b2aa', rg: .55, rf: .34, dim: 1, wear: 0, L: 'R', pipe: '#a3a69f' },
   { n: ['地下標本庫', 'Specimen Vault'], kind: 'tile', f: '#54524e', lamp: [1, .86, .68], frame: '#4a4643', c: '#3b3a38', rg: .35, rf: .4, dim: .9, L: 'V', pipe: '#6d3a30' },
   { n: ['培育區', 'Cultivation Wing'], kind: 'tile', f: '#5a625c', lamp: [.72, 1, .8], frame: '#40504a', c: '#39413d', rg: .3, rf: .35, dim: .7, L: 'L', pipe: '#4c6a58' },
   { n: ['國家禁物庫', 'State Forbidden Vault'], kind: 'metal', f: '#45484c', lamp: [.8, .93, 1], frame: '#3d4247', c: '#4a4d50', rg: .4, rf: .38, dim: .8, L: 'C', pipe: '#44505a' },
@@ -217,11 +227,12 @@ const zname = k => tr(...ZONES[k].n), rname = q => q.zone === VAULT && q.type ==
 const SQ = [2, 3, 4].flatMap(j => [2, 3, 4].map(i => [i, j]));
 const RIDES = { tower: { tiles: [[3, 3]], h: 6 }, play: { tiles: SQ, h: 1.3 }, swing: { tiles: [[2, 3], [3, 3], [4, 3]], h: 1.3 }, banyan: { tiles: [[3, 3]], h: 6 }, pond: { tiles: SQ, h: .4 }, plaza: { tiles: [[3, 3]], h: 1.2 }, court: { tiles: [[3, 1], [3, 5]], h: 3 }, stage: { tiles: [[2, 2], [3, 2], [4, 2]], h: 1.2 }, god: { tiles: [[3, 2]], h: 2 }, lintou: { tiles: [[2, 2], [4, 3], [3, 4]], h: 2.2 }, bus: { tiles: [[2, 3], [3, 3], [4, 3]], h: 2.6 }, well: { tiles: [[3, 3]], h: 1 }, pav: { tiles: [[2, 2], [4, 2], [2, 4], [4, 4]], h: 2.4 }, truck: { tiles: [[3, 2], [3, 3]], h: 2.4 } };
 
+const DOORC = ['#dfe3dd', '#a8a090', '#a9bcae', '#a3abb3', '#8d7f68', '#8d958a', '#a39c86', '#8c8a78'];
 class World {
   constructor(seed) {
     this.seed = seed; this.rng = makeRng(seed);
     this.grid = new Uint8Array(W * ROWS); this.block = new Uint8Array(W * ROWS); this.roomAt = new Int16Array(W * ROWS).fill(-1);
-    this.doorAt = new Map(); this.uses = []; this.wallUse = new Set(); this.rides = []; this.version = 0; this.built = []; this.live = []; this.seats = {}; this.doors = []; this.rooms = []; this.lamps = []; this.boxes = new Map(); this.hides = []; this.items = []; this.gens = []; this.valves = []; this.pics = []; this.wet = new Uint8Array(W * ROWS); this.wetOn = true;
+    this.doorAt = new Map(); this.kit = []; this.scr = []; this.uses = []; this.wallUse = new Set(); this.rides = []; this.version = 0; this.built = []; this.live = []; this.seats = {}; this.doors = []; this.rooms = []; this.lamps = []; this.boxes = new Map(); this.hides = []; this.items = []; this.gens = []; this.valves = []; this.pics = []; this.wet = new Uint8Array(W * ROWS); this.wetOn = true;
     this.zu = ZONES.map((z, k) => ({ uS: { value: 1 }, uF: { value: 1 }, uE: { value: k === SPEC ? 1 : .0 } }));
     this.group = new THREE.Group(); this.zoneGroups = ZONES.map(() => { const g = new THREE.Group(); this.group.add(g); return g; });
     this.code = String(1000 + this.rng.int(9000));
@@ -356,11 +367,11 @@ class World {
   /* 建模 */
   buildZone(k) {
     if (this.built[k]) return; this.built[k] = true; const Z = ZONES[k], G = this.zoneGroups[k], u = this.zu[k], J0 = k * ZP, J1 = k === NZ - 1 ? ROWS : (k + 1) * ZP, rock = k === TUN;
-    const wb = new Batch(this), fb = new Batch(this), cb = new Batch(this), fence = new Batch(this), edge = (s, t) => .62 + .38 * Math.min(1, Math.min(t, 1 - t) * 5);
+    const wb = new Batch(this), fb = new Batch(this), cb = new Batch(this), fb2 = new Batch(this), fence = new Batch(this), edge = (s, t) => .62 + .38 * Math.min(1, Math.min(t, 1 - t) * 5);
     for (let j = J0; j < J1; j++) for (let i = 0; i < W; i++) {
       const g = this.at(i, j); if (g === WALL) continue; const x = i * T, z = j * T, n = rock ? 5 : 4, out = k === YARD && g === HALL;
       const wl = DIRS.map(([a, b]) => this.at(i + a, j + b) === WALL), ao = (s, t) => { let v = 1; if (wl[0]) v *= .6 + .4 * Math.min(1, (1 - s) * 4); if (wl[1]) v *= .6 + .4 * Math.min(1, s * 4); if (wl[2]) v *= .6 + .4 * Math.min(1, (1 - t) * 4); if (wl[3]) v *= .6 + .4 * Math.min(1, t * 4); return v; };
-      fb.quad([x, 0, z + T], [T, 0, 0], [0, 0, -T], [0, 1, 0], n, (s, t) => [i + s, j - t], (s, t) => ao(s, 1 - t));
+      (k === YARD && !out ? fb2 : fb).quad([x, 0, z + T], [T, 0, 0], [0, 0, -T], [0, 1, 0], n, (s, t) => [i + s, j - t], (s, t) => ao(s, 1 - t));
       if (!out) cb.quad([x, H, z], [T, 0, 0], [0, 0, T], [0, -1, 0], n, (s, t) => [i + s, j + t], ao);
       if (g === DOOR) { this.doorway(this.doorAt.get(j * W + i), k); continue; }
       const B = (a, b) => k === YARD && (i + a === 0 || i + a === W - 1 || j + b < zoneTop(k) || j + b >= zoneTop(k) + ZI) ? fence : wb;
@@ -373,19 +384,19 @@ class World {
     if (rock) for (const [b, a] of [[wb, .2], [cb, .24], [fb, .04]]) for (let i = 0; i < b.p.length; i += 3) { const x = b.p[i], y = b.p[i + 1], z = b.p[i + 2], f = b === fb ? 0 : Math.min(1, y * 2); b.p[i] += S.noise(x * 1.1, y * 1.1, z * 1.1) * a * f; b.p[i + 2] += S.noise(x * 1.1 + 9, y * 1.1, z * 1.1) * a * f; b.p[i + 1] += S.noise(x * .9, y * .9 + 5, z * .9) * a * (b === fb ? .6 : f); }
     for (const L of this.lamps) {
       if (L.k !== k) continue; const c = Z.lamp.map(v => v * 2.4), z3 = [0, 0, 0], g = L.kind === 'S' ? { s: c, f: z3, e: 0 } : L.kind === 'F' ? { s: z3, f: c, e: 0 } : null;
-      if (L.kind === 'E') { this.box(k, L.x, H - .1, L.z, .2, .2, .2, '#fff', { s: z3, f: z3, e: 2.6 }); this.box(k, L.x, H - .01, L.z, .3, .02, .3, '#222'); continue; }
+      if (L.kind === 'E') { this.box(k, L.x, H - .1, L.z, .2, .14, .2, '#e08070', { s: z3, f: z3, e: 3.2 }); this.box(k, L.x, H - .01, L.z, .3, .02, .3, '#222'); continue; }
       if (k === YARD && this.at(Math.floor(L.x / T), Math.floor(L.z / T)) === HALL) { const px = L.x + .95, pz = L.z + .95; this.box(k, px, 1.7, pz, .1, 3.4, .1, '#2f3330'); this.props[k].later(new THREE.CylinderGeometry(.02, .02, 1.35, 6), mx(px - .47, 3.38, pz - .47, Math.PI / 2, 0, -Math.PI / 4), '#2f3330'); this.props[k].later(new THREE.SphereGeometry(.15, 12, 9), M4(L.x, 3.2, L.z), g ? '#ffffff' : '#6b6a64', g); continue; }
       if (rock) { this.box(k, L.x, H - .3, L.z, .015, .6, .015, '#111'); this.props[k].later(new THREE.SphereGeometry(.07, 12, 9), M4(L.x, H - .62, L.z), g ? '#ffffff' : '#6b6a64', g); this.props[k].later(new THREE.ConeGeometry(.17, .1, 14, 1, true), M4(L.x, H - .53, L.z), '#2b2a28'); continue; }
       const [w, d] = L.along ? [1.2, .3] : [.3, 1.2]; this.box(k, L.x, H - .02, L.z, w + .12, .08, d + .12, '#3c3c3a'); this.box(k, L.x, H - .045, L.z, w, .06, d, g ? '#ffffff' : '#6b6a64', g);
     }
-    const [wt, wbp] = Z.kind ? Tex.wall2(Z.kind, 11 + k) : Tex.wall(Z.w[0], Z.w[1], '#c9c5b6', 11 + k, Z.wear), [ft, fbp] = rock ? Tex.wall2('rock', 91) : Tex.floor(Z.f, 31 + k, k === FORB, Z.wear), [ct, cbp] = rock ? [wt, wbp] : Tex.floor(Z.c, 51 + k, false, Z.wear), grime = Tex.grime(5 + k); Details.dress(this, k, m => G.add(m)); this.props[k].bake(); this.glow[k].bake();
-    const A = (b, o, ...q) => { if (b.p.length) G.add(b.mesh(bakedMat(o, u, ...q))); };
-    A(wb, { map: wt, bumpMap: wbp, bumpScale: rock ? .09 : .025, roughness: Z.rg, metalness: k === VAULT ? .45 : .05 }, 0, rock ? .006 : .0022, [0, 0, 0, .35, 0, .7, .8, 1][k], Z.wear === 0 ? .3 : 1); A(fb, { map: ft, bumpMap: fbp, bumpScale: rock ? .05 : .015, roughness: Z.rf }, WET[k], .0022, 0, Z.wear === 0 ? .3 : 1); A(cb, { map: ct, bumpMap: cbp, bumpScale: rock ? .09 : .02, roughness: .95 }, 0, .0022, 0, Z.wear === 0 ? .3 : 1);
-    if (fence.p.length) { const [a, b] = Tex.wall2('fence', 71); A(fence, { map: a, bumpMap: b, bumpScale: .04, roughness: .6, metalness: .35 }); } A(this.props[k], { map: grime, roughness: .6, metalness: .25 });
+    Details.dress(this, k, m => G.add(m)); Kit.litter(this, k); this.props[k].bake(); this.glow[k].bake();
+    const A = (b, o, ...q) => { if (b.p.length) { const m = bakedMat(o, u, ...q); if (o.surf) Kit.bind(m, ...o.surf); G.add(b.mesh(m)); } }, [sw, sf, sc] = SURF[k], old = Z.wear === 0 ? .15 : .6, F = (n, o) => Object.assign({ surf: n }, o);
+    A(wb, F([sw, Z.w ? Z.w[1] : '#6a6a62', [.5, 1], 1], { roughness: Z.rg }), 0, rock ? .003 : .0006, 0, old * .7); A(fb, F([sf, Z.f, [.5, .5], 1], { roughness: Z.rf }), WET[k], .0006, 0, old); A(fb2, F(['f7', Z.f, [.5, .5], 1], { roughness: .7 }), .2, .0006, 0, old); A(cb, F([sc, Z.c, [.5, rock ? 1 : .5], 1], { roughness: .95 }), 0, .0006, 0, old);
+    if (fence.p.length) { A(fence, F(['wf', '#75807f', [.5, 1], 1], { roughness: .6 })); } A(this.props[k], F(['pr', '#cfcfcf', null, .8], { roughness: .55, metalness: .25 }));
     if (this.glow[k].p.length) { const m = this.glow[k].mesh(new THREE.MeshBasicMaterial({ vertexColors: true })); m.children.forEach(q => { q.castShadow = false; }); G.add(m); }
-    if (k === DRAIN) this.water(G); if (k === YARD) buildYard(this, G); if (this.seats[k]) this.pupils(k, G); this.decals(k); this.buildDoors(k); this.props[k] = new Batch(this); this.glow[k] = new Batch(this);
+    Kit.build(this, k, G, u); if (k === DRAIN) this.water(G); if (k === YARD) buildYard(this, G); if (this.seats[k]) this.pupils(k, G); this.decals(k); this.buildDoors(k); this.props[k] = new Batch(this); this.glow[k] = new Batch(this);
   }
-  dropZone(k) { if (this.built[k] !== true) return; const G = this.zoneGroups[k]; this.built[k] = 'gone'; disposeTree(G); G.clear(); for (const d of this.doors) if (zoneOf(d.j) === k) d.leaves = null; }
+  dropZone(k) { if (this.built[k] !== true) return; const G = this.zoneGroups[k]; this.built[k] = 'gone'; disposeTree(G); G.clear(); Kit.zones[k] = null; Kit.trim(k + 1); for (const d of this.doors) if (zoneOf(d.j) === k) d.leaves = null; }
   box(k, x, y, z, w, h, d, col, glow) { this.props[k].later(softBox(w, h, d), new THREE.Matrix4().makeTranslation(x, y, z), col, glow); }
   doorway(d, k) {
     const c = ZONES[k].frame, s = (T - 1.5) / 2, off = .75 + s / 2;
@@ -396,12 +407,12 @@ class World {
     for (const e of [-1, 1]) d.axis === 'x' ? this.box(k, d.x, 2.32, d.z + e * T / 2, 1.74, .14, .1, col) : this.box(k, d.x + e * T / 2, 2.32, d.z, .1, .14, 1.74, col);
   }
   buildDoors(zone) {
-    const tex = Tex.wrap(Tex.canvas(256, 512, (g, w, h) => { const r = makeRng(77); g.fillStyle = '#8a8e8b'; g.fillRect(0, 0, w, h); Tex.stains(g, w, h, 22, r); Tex.speckle(g, w, h, 4000, .1, r); g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(0, h * .33, w, 5); g.fillRect(0, h * .66, w, 5); g.fillRect(18, 18, w - 36, 3); g.fillRect(18, h - 22, w - 36, 3); g.fillStyle = 'rgba(255,255,255,.14)'; g.fillRect(0, h * .33 + 5, w, 3); for (let i = 0; i < 9; i++) { g.fillStyle = i % 2 ? '#d8d2c2' : '#1d1c1b'; g.beginPath(); g.moveTo(i * 32 - 16, h * .5 + 18); g.lineTo(i * 32 + 16, h * .5 + 18); g.lineTo(i * 32 + 40, h * .5 - 18); g.lineTo(i * 32 + 8, h * .5 - 18); g.fill(); } }));
-    const lg = new THREE.BoxGeometry(.76, 2.25, .12);
+    const ds = ['d0', 'd1', 'd0', 'd1', 'd1', 'd1', 'd0', 'd0'][zone];
+    const lg = new THREE.BoxGeometry(.76, 2.25, .12), lgR = lg.clone(); for (const [g, o] of [[lg, 0], [lgR, .5]]) { const u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setX(i, u.getX(i) * .5 + o); }
     for (const d of this.doors) {
       const k = zoneOf(d.j); if (k !== zone) continue; const g = new THREE.Group(); g.position.set(d.x, 0, d.z); if (d.axis === 'z') g.rotation.y = Math.PI / 2;
-      const m = liveMat({ map: tex, metalness: .4, roughness: .5, color: d.gate ? lin('#b87a70') : lin('#c4c8c4') }); d.mat = m;
-      const fit = liveMat({ vertexColors: true, metalness: .5, roughness: .38, side: 2 }, m.uB); d.leaves = [-1, 1].map(s => { const q = new THREE.Mesh(lg, m); q.position.set(s * .38, 1.125, 0); q.castShadow = q.receiveShadow = true; const h = new THREE.Mesh(doorGeo(), fit); h.scale.x = s; h.receiveShadow = true; q.add(h); g.add(q); return q; });
+      const heavy = d.gate || d.lvl, m = Kit.bind(liveMat({ metalness: .4, roughness: .5, color: d.gate ? lin('#c98a7c') : lin(DOORC[k]).multiplyScalar(.8) }), heavy ? 'd1' : ds, '#8a8e8b', null, 1); d.mat = m;
+      const fit = liveMat({ vertexColors: true, metalness: .5, roughness: .38, side: 2 }, m.uB); d.leaves = [-1, 1].map(s => { const q = new THREE.Mesh(s < 0 ? lg : lgR, m); q.position.set(s * .38, 1.125, 0); q.castShadow = q.receiveShadow = true; const h = new THREE.Mesh(doorGeo(), fit); h.scale.x = s; h.receiveShadow = true; q.add(h); g.add(q); return q; });
       const led = d.led = new THREE.MeshBasicMaterial({ color: 0xff2211 }), pad = liveMat({ color: lin('#262727') }, m.uB);
       for (const s of [-1, 1]) {
         const p = new THREE.Mesh(new THREE.BoxGeometry(.16, .26, .05), pad); p.position.set(.94, 1.25, s * (T / 2 + .03)); g.add(p);
@@ -513,7 +524,9 @@ class World {
       for (const [g, m, c] of bakeLook(h)) { const q = new THREE.InstancedMesh(g, m, own.length); q.castShadow = c; q.frustumCulled = false; q.own = own; G.add(q); this.pupilM.push(q); }
     }); HB.low = false; for (const q of L) q.a = 0; this.turnPupils(null);
   }
-  turnPupils(p) { if (!this.pupilM) return; for (const q of this.seats[FORB]) q.a = p ? Math.atan2(-(p.x - q.x), -(p.z - q.z)) : 0; for (const m of this.pupilM) { m.own.forEach((q, i) => m.setMatrixAt(i, mx(q.x, 0, q.z, 0, q.a, 0))); m.instanceMatrix.needsUpdate = true; } }
+  turnPupils(p) { if (!this.pupilM) return; for (const q of this.seats[FORB]) q.a = p ? Math.atan2(-(p.x - q.x), -(p.z - q.z)) : 0; this.placePupils(); }
+  // 只畫玩家附近看得到的學生，其餘不送進顯示卡
+  placePupils(x = this.pupX, z = this.pupZ) { if (!this.pupilM) return; this.pupX = x; this.pupZ = z; for (const m of this.pupilM) { let n = 0; for (const q of m.own) if (x == null || (q.x - x) ** 2 + (q.z - z) ** 2 < 420) m.setMatrixAt(n++, mx(q.x, 0, q.z, 0, q.a, 0)); m.count = n; m.visible = n > 0; m.instanceMatrix.needsUpdate = true; } }
   center(type, i, j, room) {
     if (type === 'class') { const k = zoneOf(j), x = (i + .5) * T, z = (j + .5) * T; this.block[j * W + i] = 1; for (const a of [-.72, .72]) for (const b of [-.75, .65]) { const X = x + a, Z = z + b; this.box(k, X, .7, Z - .42, .62, .035, .42, '#7d6338'); this.box(k, X, .6, Z - .42, .56, .13, .36, '#55584f'); this.box(k, X, .44, Z + .06, .38, .03, .36, '#7d6338'); this.box(k, X, .72, Z + .23, .38, .26, .03, '#7d6338'); for (const u of [-.27, .27]) for (const v of [-.58, -.26]) this.box(k, X + u, .33, Z + v, .025, .66, .025, '#3c3f3b'); for (const u of [-.16, .16]) for (const v of [-.08, .2]) this.box(k, X + u, .22, Z + v, .022, .44, .022, '#3c3f3b'); if (k === FORB) (this.seats[k] = this.seats[k] || []).push({ x: X, z: Z }); } this.addBox(x - 1.08, z - 1.35, x + 1.08, z + .95, 1.2); return; }
     const r = this.rng, k = zoneOf(j), x = (i + .5) * T, z = (j + .5) * T, B = (a, y, b, w, h, d, c, g) => this.box(k, x + a, y, z + b, w, h, d, c, g); this.block[j * W + i] = 1;

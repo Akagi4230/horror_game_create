@@ -5,7 +5,10 @@
 <title>夜間守則</title>
 <meta name="description" content="第一人稱 3D 恐怖逃脫遊戲，中英文雙語。生物所研究生被派到南投霧社附近的深山研究所，那裡先後是村莊、日本村、軍營、高中、收容禁書與禁物的保管所，沒遵守夜間守則，做實驗做到半夜。八區大地圖：教學大樓、地下標本庫、培育區、國家禁物庫、軍用坑道、地下排水道、戶外校園，以及傳說中最可怕的未開放區域。三十六種怪物各有規則，包括蠟像、小丑、問路人、水鬼、人面魚、林投姐、黃色雨衣、紅衣新娘送葬隊、無頭部隊、拼接體與百鬼夜行。裡面還有活人，但是撐不到天亮。附怪物圖鑑、片頭與結局動畫、多欄位存檔、會反噬的道具與台灣彩蛋。支援鍵盤滑鼠與手機。">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-180.png">
+<meta name="theme-color" content="#0a0b0a">
 <link rel="stylesheet" href="css/game.css">
 </head>
 <body>
@@ -15,16 +18,16 @@
   <div id="lidA" class="lid"></div><div id="lidB" class="lid"></div><div id="black" class="fx"></div>
 
   <div id="hud" hidden>
-    <p id="goal"></p><p id="zone"></p><p id="toast" role="status" hidden></p><i id="dot"></i>
+    <div id="goalB"><small data-en="Current objective">目前任務</small><p id="goal"></p></div><div id="zone"><small id="zoneN"></small><p id="zoneT"></p></div><p id="toast" role="status" hidden></p><i id="dot"></i>
     <div id="mid"><p id="act"></p><span id="ringB"><i id="ring"></i></span></div>
     <p id="say" role="status"></p>
     <div id="bars">
-      <label><b data-en="Blink">眨眼</b><span><i id="v-blink"></i></span></label><label><b data-en="Stamina">體力</b><span><i id="v-stam"></i></span></label>
-      <label><b data-en="Breath">氣息</b><span><i id="v-air"></i></span></label><label><b data-en="Battery">電池</b><span><i id="v-batt"></i></span></label><label><b data-en="Noise">聲響</b><span><i id="v-noise" class="n"></i></span></label>
-      <p id="inv"></p>
-    </div>
+      <label class="g-blink"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 8c3-5 11-5 14 0-3 5-11 5-14 0M8 6a2 2 0 1 0 .01 0"/></svg><b data-en="Blink">眨眼</b><span><i id="v-blink"></i></span></label><label class="g-stamina"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M9 1 3 9h4l-1 6 7-9H8z"/></svg><b data-en="Stamina">體力</b><span><i id="v-stam"></i></span></label>
+      <label class="g-breath"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 6h9a2 2 0 1 0-2-2M1 9h12a2 2 0 1 1-2 3M1 12h6"/></svg><b data-en="Breath">氣息</b><span><i id="v-air"></i></span></label><label class="g-battery"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 5h12v6H1zM13 7h2v2h-2M3 7h5v2H3z"/></svg><b data-en="Battery">電池</b><span><i id="v-batt"></i></span></label><label class="g-noise"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h3l4-4v12l-4-4H2zM11 5c2 2 2 4 0 6M13 3c3 3 3 7 0 10"/></svg><b data-en="Noise">聲響</b><span><i id="v-noise" class="n"></i></span></label>
+      </div>
+    <div id="inv" aria-live="off"></div>
   </div>
-  <div id="map" hidden><canvas id="mapC" width="1170" height="840"></canvas></div>
+  <div id="map" hidden><div class="board"><header><b id="mapT"></b><span data-en="Evacuation plan. Do not remove.">疏散平面圖　請勿取下</span></header><canvas id="mapC" width="1170" height="840"></canvas><footer id="mapL"></footer></div></div>
   <div id="stick"><i id="knob"></i></div>
   <div id="pads" hidden>
     <button id="t-pause" data-en="Pause">暫停</button><button id="t-map" data-en="Map">地圖</button>
@@ -38,12 +41,15 @@
     <p id="cutCap"></p><p id="cutSkip" data-en="Click or press Space to skip">點一下或按空白鍵跳過</p>
   </section>
   <section id="title" class="screen" hidden>
+    <div class="cctv" aria-hidden="true"><i></i><i></i><i></i><i></i><p class="cam"><b id="camN"></b><span id="camT"></span></p><p class="rec"><s></s>REC</p></div>
     <div class="col">
+      <p class="inst"><svg class="emblem sm" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="92" fill="none" stroke="currentColor" stroke-width="5"/><circle cx="100" cy="100" r="80" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M34 132 74 74l20 28 18-24 54 54" fill="none" stroke="currentColor" stroke-width="6" stroke-linejoin="miter"/><path d="M52 146h96" stroke="currentColor" stroke-width="4"/><path d="M100 28v40M88 28h24M90 68h20l-5 14h-10z" fill="none" stroke="currentColor" stroke-width="4"/><ellipse cx="100" cy="116" rx="22" ry="11" fill="#0b0a09" stroke="currentColor" stroke-width="4"/><circle cx="100" cy="116" r="5" fill="#b3261e"/></svg><span><b data-en="Wuling Institute of Biology">霧嶺生物研究所</b><small data-en="Archive terminal, night shift">檔案調閱終端　夜間值班</small></span></p>
       <h1 aria-label="夜間守則 Night Rules"><span class="word" aria-hidden="true"><span>夜</span><span>間</span><span>守</span><span>則</span></span><em aria-hidden="true">NIGHT RULES</em></h1>
       <p class="lead" data-en="You are a biology grad student, sent at short notice to the mountains near Wushe, Nantou. The place is called Wuling and has had many signs over the gate: an Indigenous village, a Japanese village, an army camp, a high school, a store for banned books and objects, and now an institute of biology. No one tells you why it keeps changing. The rules say no experiments after eleven. It is 1:47 a.m. The front door locked at eleven and will not open until six.">你是生科所的研究生，臨時被派到南投霧社附近的山裡支援計畫。這個地方叫霧嶺，換過很多招牌：原住民村莊、日本村、軍營、高中、存放禁書與禁物的倉庫，現在是生物研究所。沒有人告訴你為什麼一直換。守則說十一點後停止實驗，現在是凌晨一點四十七分，大門十一點就上鎖了，要等到早上六點才會開。</p>
       <div id="menu">
-        <div class="row"><button id="b-cont" class="main" hidden>繼續</button><button id="b-new" data-en="New game" class="main">開始新遊戲</button><button id="b-load" data-en="Load">讀取存檔</button><button id="b-dex" data-en="Field guide">怪物圖鑑</button></div>
-        <div class="row"><div class="seg" role="group" aria-label="難度 Difficulty"><button data-d="easy" aria-pressed="false" data-en="Easy">簡單</button><button data-d="normal" aria-pressed="true" data-en="Normal">標準</button><button data-d="hard" aria-pressed="false" data-en="Hard">困難</button></div><div class="seg" role="group" aria-label="語言 Language"><button data-lang="zh" aria-pressed="false">中文</button><button data-lang="en" aria-pressed="false">English</button></div></div>
+        <nav class="idx"><button id="b-cont" class="main" hidden>繼續</button><button id="b-new" class="main"><span data-en="Play now: new game">直接遊玩：開始新遊戲</span></button><button id="b-load" data-en="Load game">讀取存檔</button><button id="b-dex" data-en="Field guide">怪物圖鑑</button><button id="b-get" data-en="Download the game">下載遊戲</button></nav>
+        <button id="b-up" class="main" hidden data-en="New version ready. Update now">新版本已備妥，立即更新</button>
+        <div class="row sets"><div class="seg" role="group" aria-label="難度 Difficulty"><button data-d="easy" aria-pressed="false" data-en="Easy">簡單</button><button data-d="normal" aria-pressed="true" data-en="Normal">標準</button><button data-d="hard" aria-pressed="false" data-en="Hard">困難</button></div><div class="seg" role="group" aria-label="語言 Language"><button data-lang="zh" aria-pressed="false">中文</button><button data-lang="en" aria-pressed="false">English</button></div></div>
         <div class="row low"><button id="b-help" data-en="Controls" aria-expanded="false" aria-controls="how">操作說明</button><button id="b-intro" data-en="Watch intro">重看片頭</button><button id="b-cred" data-en="Credits" aria-expanded="false" aria-controls="cred">致謝與授權</button></div>
         <div id="how" hidden>
           <dl class="pc"><dt>W A S D</dt><dd data-en="Move">移動</dd><dt data-en="Mouse">滑鼠</dt><dd data-en="Look">轉頭</dd><dt>Shift</dt><dd data-en="Run, loud">跑步，很吵</dd><dt>C</dt><dd data-en="Crouch, near silent">蹲下，幾乎無聲</dd><dt data-en="E / left click">E 或左鍵</dt><dd data-en="Interact">互動</dd><dt data-en="Space">空白鍵</dt><dd data-en="Blink">主動眨眼</dd><dt>Q</dt><dd data-en="Hold breath">憋氣</dd><dt>F</dt><dd data-en="Flashlight">手電筒</dd><dt data-en="G / right click">G 或右鍵</dt><dd data-en="Use item in hand">丟或用手上的東西</dd><dt data-en="T / wheel">T 或滾輪</dt><dd data-en="Switch item in hand">換手上的東西</dd><dt>R</dt><dd data-en="Eat">吃東西</dd><dt>M</dt><dd data-en="Map">地圖</dd><dt data-en="P / Esc">P 或 Esc</dt><dd data-en="Pause, save">暫停、存檔</dd></dl>
@@ -55,26 +61,37 @@
   </section>
   <section id="busy" class="screen solid" hidden><p id="busyT">載入中</p></section>
   <section id="ask" class="screen dim" hidden><div id="askBox"><p id="askQ"></p><span id="askT"><i></i></span><div id="askB"></div></div></section>
-  <section id="doc" class="screen dim" hidden><article><h2 id="docH"></h2><p id="docM"></p><div id="docB"></div><button id="b-doc" data-en="Put away">收起</button></article></section>
+  <section id="doc" class="screen dim" hidden><article><header class="lh"><span class="lhN"><b data-en="Wuling Institute of Biology">霧嶺生物研究所</b><small data-en="Recovered document">尋獲文件</small></span><span id="docN"></span></header><i class="stamp" data-en="RESTRICTED">限閱</i><h2 id="docH"></h2><p id="docM"></p><div id="docB"></div><button id="b-doc" data-en="Put away">收起</button></article></section>
   <section id="pad" class="screen dim" hidden><div id="padBox"><output id="padO"></output><div id="padK"></div></div></section>
-  <section id="dex" class="screen clear" hidden><div class="dexP"><div class="dexH"><h2 data-en="Field guide">怪物圖鑑</h2><span id="dexC"></span></div><div id="dexL"></div><div class="dexT"><h3 id="dexN"></h3><p id="dexO"></p><p id="dexD"></p><p id="dexR"></p></div><button id="b-dexx" data-en="Back">返回</button></div></section>
-  <section id="slots" class="screen dim" hidden><div class="col"><h2 id="slotH"></h2><p id="slotN" role="status"></p><div id="slotL"></div><button id="b-sx" data-en="Back">返回</button></div></section>
-  <section id="pause" class="screen dim" hidden><div class="col">
-    <h2 data-en="Paused">暫停</h2>
-    <div class="row"><button id="b-res" data-en="Resume" class="main">繼續遊戲</button><button id="b-save" data-en="Save">儲存進度</button><button id="b-pload" data-en="Load">讀取存檔</button><button id="b-pdex" data-en="Field guide">怪物圖鑑</button><button id="b-quit" data-en="Quit to title">回到標題</button></div>
+  <section id="dex" class="screen clear" hidden><div class="dexP"><div class="dexH"><h2 data-en="Field guide">怪物圖鑑</h2><span id="dexC"></span></div><div id="dexL"></div><div class="dexT"><p class="fileN"><span id="dexF"></span><i id="dexK"></i></p><h3 id="dexN"></h3><p id="dexO"></p><p id="dexD"></p><p id="dexR"></p></div><button id="b-dexx" data-en="Back">返回</button></div></section>
+  <section id="get" class="screen dim" hidden><div class="file one">
+    <div class="tab"><span data-en="Copies and releases">拷貝與發行</span><b id="getV"></b></div>
+    <div class="fL"><h2 data-en="Download the game">下載遊戲</h2>
+    <div class="getR"><div><h3 data-en="Play now">直接遊玩</h3><p data-en="Runs in this browser. Nothing to install.">在這個瀏覽器裡玩，不用安裝。</p></div><button id="g-play" class="main" data-en="Play now">直接遊玩</button></div>
+    <div class="getR"><div><h3 data-en="Windows version">Windows 版</h3><p data-en="A ZIP with everything inside. Extract it, then double-click Start_Game.bat. No internet needed.">一個 ZIP，內容齊全。解壓縮後點兩下 Start_Game.bat 就能玩，不用網路。</p></div><a id="g-win" class="btn" data-en="Download for Windows">下載 Windows 版</a></div>
+    <div class="getR"><div><h3 data-en="Offline app">離線版</h3><p id="g-pwaT" data-en="Adds the game to this device. After the first full load it runs without internet.">把遊戲加到這台裝置。第一次完整載入後，沒有網路也能玩。</p><span id="g-bar" hidden><i></i></span></div><button id="g-pwa" data-en="Install offline version">安裝離線版</button></div>
+    <p id="g-say" class="note" role="status"></p><button id="b-getx" data-en="Back">返回</button></div></div></section>
+  <section id="slots" class="screen dim" hidden><div class="file one"><div class="tab"><span data-en="Tape library">錄影帶櫃</span></div><div class="fL"><h2 id="slotH"></h2><p id="slotN" role="status"></p><div id="slotL"></div><button id="b-sx" data-en="Back">返回</button></div></div></section>
+  <section id="pause" class="screen dim" hidden><div class="file">
+    <div class="tab"><span data-en="Night shift log">夜間值班紀錄</span><b id="pauseZ"></b></div>
+    <div class="fL"><h2 data-en="Paused">暫停</h2>
+    <nav class="idx"><button id="b-res" data-en="Resume" class="main">繼續遊戲</button><button id="b-save" data-en="Save">儲存進度</button><button id="b-pload" data-en="Load">讀取存檔</button><button id="b-pdex" data-en="Field guide">怪物圖鑑</button><button id="b-quit" data-en="Quit to title">回到標題</button></nav>
     <p id="saveN" class="note" hidden data-en="Too dangerous to save right now, or the engine is warming up.">附近有危險，或正在熱車，現在不能存檔。</p>
     <div class="opts"><label for="o-sens" data-en="Look sensitivity">視角靈敏度</label><input id="o-sens" type="range" min=".3" max="2.5" step=".05"><label for="o-vol" data-en="Volume">音量</label><input id="o-vol" type="range" min="0" max="1" step=".02"><label for="o-bright" data-en="Brightness">亮度</label><input id="o-bright" type="range" min=".6" max="2.2" step=".05"><span data-en="Graphics">畫質</span><div class="seg" id="o-gfx"><button data-en="Low">低</button><button data-en="Medium">中</button><button data-en="High">高</button></div></div>
-    <div class="seg" role="group" aria-label="語言 Language"><button data-lang="zh" aria-pressed="false">中文</button><button data-lang="en" aria-pressed="false">English</button></div>
-    <h3 data-en="Documents found">已找到的文件</h3><p id="noDocs" data-en="No documents yet.">還沒有找到文件。</p><div id="docs"></div>
+    <div class="seg" role="group" aria-label="語言 Language"><button data-lang="zh" aria-pressed="false">中文</button><button data-lang="en" aria-pressed="false">English</button></div></div>
+    <div class="fR"><h3><span data-en="Documents found">已找到的文件</span><em id="docsN"></em></h3><p id="noDocs" data-en="No documents yet.">還沒有找到文件。</p><div id="docs"></div></div>
   </div></section>
-  <section id="dead" class="screen solid red" hidden><div class="col"><h2 id="deadT"></h2><p id="deadH"></p><div class="row"><button id="b-retry" data-en="Retry from autosave" class="main">從自動存檔重來</button><button id="b-dl" data-en="Load another save">讀取其他存檔</button><button id="b-dt" data-en="Quit to title">回到標題</button></div></div></section>
-  <section id="end" class="screen solid light" hidden><div class="col"><h2 id="endH"></h2><p id="endT"></p><p id="endS"></p><div class="row"><button id="b-et" data-en="Back to title" class="main">回到標題</button></div></div></section>
+  <section id="dead" class="screen solid red" hidden><div class="fx noise snow"></div><div class="fx scan"></div><p class="lost" aria-hidden="true"><b data-en="SIGNAL LOST">訊號中斷</b><span id="deadC"></span></p><div class="col sheet"><p class="shH"><b data-en="Incident report">事故通報單</b><span id="deadN"></span></p><h2 id="deadT"></h2><p id="deadH"></p><div class="row"><button id="b-retry" data-en="Retry from autosave" class="main">從自動存檔重來</button><button id="b-dl" data-en="Load another save">讀取其他存檔</button><button id="b-dt" data-en="Quit to title">回到標題</button></div></div></section>
+  <section id="end" class="screen solid light" hidden><div class="col sheet"><p class="shH"><b data-en="Wuling case file">霧嶺案卷</b><span data-en="Closed at dawn">天亮後歸檔</span></p><i class="stamp" data-en="CLOSED">結案</i><h2 id="endH"></h2><p id="endT"></p><p id="endS"></p><div class="row"><button id="b-et" data-en="Back to title" class="main">回到標題</button></div></div></section>
 </main>
 <script src="lib/three.min.js"></script>
+<script src="js/version.js"></script>
 <script src="js/i18n.js"></script>
 <script src="js/gfx.js"></script>
 <script src="js/world.js"></script>
 <script src="js/details.js"></script>
+<script src="kit/kit.js"></script>
+<script src="js/kit.js"></script>
 <script src="js/sculpt.js"></script>
 <script src="human/geo.js"></script>
 <script src="js/human.js"></script>
@@ -90,6 +107,7 @@
 <script src="js/school.js"></script>
 <script src="js/carve.js"></script>
 <script src="js/ui.js"></script>
+<script src="js/get.js"></script>
 <script src="js/cutscene.js"></script>
 <script src="js/game.js"></script>
 </body>
