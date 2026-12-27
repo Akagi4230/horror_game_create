@@ -245,8 +245,8 @@ Object.assign(LOOKS, {
   /* ── 皮囊：沒有骨頭的人，倒掛在天花板 ── */
   skin(u) {
     const h = human('skin', u, { leg: .4, tor: .5, sh: .14, arm: .4, nk: .14, w: .62, waist: .07, chest: .1, hip: .08, skin: '#8d7763', bare: true, noLegs: true, disp: (x, y, z) => Math.sin(Math.atan2(z, x) * 9 + y * 14) * .012 + Math.sin(y * 70 + x * 20) * .003, cloth: '#836c58', fm: { rough: .4, vein: 1.8, wet: .7, sss: 1.5, side: 2 }, dress: { top: .4, waist: .05, hem: .02, r1: .09, r2: .2, folds: 13, fold: .4, torn: .16, inf: .004, wr: .01, dirt: '#3a1410', fm: { rough: .4, vein: 1.8, wet: .7, sss: 1.5, side: 2 } }, hands: { long: 1.7, nail: .3, curl: .06, s: 1.1 }, head: { noEye: 1, eye: 1.8, sock: 1.8, open: 1.9, nose: .4, gaunt: 1.8, teeth: 0, mouth: .034, melt: .8, dark: '#140605', lip: '#3a1410', color: '#927b66' }, });
-    const hr = hairMesh('skin', { len: .62, n: 130, wet: 1, bald: 1 }, u); hr.rotation.z = Math.PI; hr.position.set(0, .1, 0); h.heads[0].add(hr);
-    const flip = new THREE.Group(), body = h.root; h.root = new THREE.Group(); flip.add(body); flip.rotation.z = Math.PI; body.scale.z = .62; flip.position.y = H + .02; h.root.add(flip); h.flip = flip; h.ty = 1.6; h.dex = () => { flip.position.y = 1.62; h.arms.forEach(({ a, f, s }) => { a.rotation.set(-2.7, 0, s * .25); f.rotation.x = -.2; }); }; return h;
+    const hr = hairMesh('skin', { len: .62, n: 130, wet: 1, bald: 1 }, u); hr.rotation.z = Math.PI; hr.position.set(0, .2, -.02); h.heads[0].add(hr);
+    const flip = new THREE.Group(), body = h.root; h.root = new THREE.Group(); flip.add(body); flip.rotation.z = Math.PI; body.scale.z = .62; flip.position.y = H + .02; h.root.add(flip); h.flip = flip; h.ty = 2; h.heads[0].children.forEach((c, i) => { if (i && c !== hr) c.visible = false; }); h.dex = () => { flip.position.y = 2.2; h.arms.forEach(({ a, f, s }) => { a.rotation.set(-2.7, 0, s * .25); f.rotation.x = -.2; }); }; return h;
   },
   /* ── 嬰群：沒長完就爬出來的東西 ── */
   brood(u) {
@@ -378,7 +378,13 @@ function dress(name, h) {
   const e = CVP.get(name), L = [], seen = () => { e.used = performance.now(); }, V = r => r && r.traverse && r.traverse(m => { if (m.isMesh && m.geometry.hk && !L.includes(m)) L.push(m); }); V(h.root); V(h.far); (h.heads || []).forEach(V); for (const m of L) m.onBeforeRender = seen;
   const put = () => { const T = new Map(); for (const m of L) { const q = e.M.get(m.geometry.hk); if (!q) continue; if (!m.geometry.attributes.position) CVP.fill(m.geometry, q); const u = m.material.uB, k = q.a + q.kd + (m.isSkinnedMesh ? 1 : 0) + JSON.stringify(m.material.fo || m.material.color.getHex()); if (!T.has(k)) T.set(k, carveMat(e.A[q.a], q.kd, m.material.fo || {}, !!m.isSkinnedMesh, u)); const old = m.material; m.material = T.get(k); if (!old.fo) m.material.color.copy(old.color); m.frustumCulled = false; } }; if (e.ok) put(); else e.on.push(put); return h;
 }
-const O = {}; for (const k of Object.keys(LOOKS)) O[k] = u => { const p = CVN; CVN = k; const h = LOOKS[k](u); CVN = p; h.near = { moth: 1.9, listener: 1.7, stitch: 1.2, instructor: 1.15 }[k] || 1; h.tall = { hachi: .2, listener: .2, instructor: .06 }[k] || 0; return dress(k, h); };
+/* 突臉時把蓋住臉的頭髮往兩邊撥開 */
+function bareFace(h) {
+  const m = h.root.hairM && h.root.hairM.children[0]; if (!m || m.parted) return; m.parted = 1; const g = m.geometry.clone(), p = g.attributes.position, sn = 2 * ((isTouch ? 10 : 14) + 1), sg = []; for (let i = 0; i < p.count; i++) sg[i / sn | 0] = (sg[i / sn | 0] || 0) + p.getX(i);
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i); if (z < 0 || Math.abs(x) > .11) continue; const k = clamp((.125 - y) / .06, 0, 1) * clamp(z / .04, 0, 1); p.setX(i, lerp(x, (sg[i / sn | 0] < 0 ? -1 : 1) * (.052 + Math.abs(x) * .5), k)); }
+  m.geometry = g;
+}
+const O = {}; for (const k of Object.keys(LOOKS)) O[k] = u => { const p = CVN; CVN = k; const h = LOOKS[k](u); CVN = p; h.near = { moth: 1.9, listener: 1.7, stitch: 1.2, instructor: 1.15 }[k] || 1; h.tall = { hachi: .2, listener: .2, instructor: .06 }[k] || 0; if (k === 'skin') h.aim = -.05; if (/^(senior|toilet|lintou|drowned)$/.test(k)) h.bare = () => bareFace(h); return dress(k, h); };
 O.hair = (k, o, u) => { const p = CVN; CVN = k; const g = hairMesh(k, o, u); CVN = p; return g; };
 // 送葬、夜行隊伍用的單顆頭
 O.head = (file, key, H, u, fm) => { const p = CVN; CVN = file; const G = new THREE.Group(); G.add(part(headGeo(key, H), flesh(u, fm)), teeth(H, u, key)); if (!H.noEye) G.add(eyeballs(H, u)); CVN = p; dress(file, { root: G }); return G; };
