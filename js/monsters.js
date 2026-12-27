@@ -118,7 +118,7 @@ class Hachi extends Shut {
       sp = 4.35 * S; this.heat -= dt; this.knock = true; const r = this.go(this.last.x, this.last.z, sp, dt, 1e9); this.knock = false;
       if (r === 'door') { this.state = 'knock'; this.t = 0; this.kT = 0; } else if ((r === 'there' || r === 'no') && !see) this.heat -= dt * 2; if (this.heat < 0) { this.state = 'roam'; this.goal = null; }
     } else if (this.state === 'knock') {
-      this.t += dt; this.kT -= dt; if (this.kT < 0) { this.kT = 2.6; Sound.knock(this); if (this.t > 2.4 && !this.called && d < 9) { this.called = true; g.say(pick([tr('門外是張濬敖教授的聲音：「開門，我來帶你下山。」', 'Professor Chang\'s voice, outside: "Open up. I\'ll take you down the mountain."'), tr('門外是你媽媽的聲音：「怎麼這麼晚還不回家？」', 'Your mother\'s voice, outside: "Why aren\'t you home yet?"'), tr('門外是你自己的聲音：「開門。」', 'Your own voice, outside: "Open the door."')]), 5); } }
+      this.t += dt; this.kT -= dt; if (this.kT < 0) { this.kT = 2.6; Sound.knock(this); if (this.t > 2.4 && !this.called && d < 9) { this.called = true; g.say(pick([tr('門外是張濬智教授的聲音：「開門，我來帶你下山。」', 'Professor Chang\'s voice, outside: "Open up. I\'ll take you down the mountain."'), tr('門外是你媽媽的聲音：「怎麼這麼晚還不回家？」', 'Your mother\'s voice, outside: "Why aren\'t you home yet?"'), tr('門外是你自己的聲音：「開門。」', 'Your own voice, outside: "Open the door."')]), 5); } }
       const [i, j] = this.tile(), open = DIRS.some(([a, b]) => { const D = this.w.doorAt.get((j + b) * W + i + a); return D && D.t > .5; }); if (this.t > 9 || (open && see)) { this.state = 'roam'; this.goal = null; this.called = false; }
     } else this.wander(sp, dt, 1e9);
     if (d < .95 && !p.hidden && this.w.los(this.x, this.z, p.x, p.z, 9)) this.kill();
