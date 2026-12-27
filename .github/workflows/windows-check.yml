@@ -1,0 +1,23 @@
+name: windows-check
+on: { push: { branches: ['claude/windows-check'] } }
+permissions: { contents: read }
+jobs:
+  run:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    strategy: { fail-fast: false, matrix: { python: ['yes', 'no'] } }
+    steps:
+      - shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'; $ProgressPreference='SilentlyContinue'
+          Invoke-WebRequest https://akagi4230.github.io/horror_game_create/download/NightRules-v11.0.0-Windows.zip -OutFile g.zip -UseBasicParsing
+          Expand-Archive g.zip -DestinationPath '夜間 守則'
+          $d=(Get-ChildItem '夜間 守則' -Directory)[0].FullName
+          if('${{ matrix.python }}' -eq 'no'){ $env:PATH="$env:SystemRoot\system32;$env:SystemRoot;$env:SystemRoot\System32\WindowsPowerShell\v1.0"; if(Test-Path "$env:SystemRoot\py.exe"){Rename-Item "$env:SystemRoot\py.exe" py_off.exe} }
+          $p=Start-Process cmd.exe -ArgumentList '/c','Start_Game.bat' -WorkingDirectory $d -RedirectStandardOutput o.txt -RedirectStandardError e.txt -PassThru
+          Start-Sleep 25; Get-Content o.txt,e.txt
+          Get-CimInstance Win32_Process | ? { $_.CommandLine -match 'server\.(py|ps1)' } | % { $_.Name+' '+$_.CommandLine }
+          Get-Process | ? { $_.Name -match 'msedge|chrome|firefox|iexplore' } | group Name | % { 'browser '+$_.Name+' '+$_.Count }
+          $m=[regex]::Match((Get-Content o.txt -Raw),'http://[0-9a-z.]+:\d+/'); if(!$m.Success){throw 'no url'}
+          $bad=0;$n=0; Get-ChildItem "$d\game" -Recurse -File | % { $r=$_.FullName.Substring("$d\game\".Length).Replace('\','/'); Invoke-WebRequest ($m.Value+$r) -OutFile t.bin -UseBasicParsing; $n++; if((Get-FileHash t.bin).Hash -ne (Get-FileHash $_.FullName).Hash){$bad++; $r} }
+          "served $n bad $bad"; if($bad){throw 'mismatch'}
