@@ -44,7 +44,7 @@ float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h
 float fb(vec3 p){return n3(p)*.5+n3(p*2.1+7.)*.27+n3(p*4.3+3.)*.15+n3(p*8.7)*.08;}
 float ht(vec3 p){float h=fb(p*${sc})*${amp}+fb(p*${sc}*.22)*${amp}*2.2;float fw=1.-smoothstep(.0008,.0026,length(fwidth(p)));h+=(sin(p.x*900.)*sin(p.y*900.)+sin(p.z*900.)*sin(p.y*900.))*${weave}*fw;return h;}
 ` + s.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-{vec3 dx=dFdx(-vViewPosition),dy=dFdy(-vViewPosition);float h0=ht(vR);vec2 dh=vec2(dFdx(h0),dFdy(h0));float lim=length(dx)*1.2;dh=clamp(dh,-lim,lim);vec3 r1=cross(dy,normal),r2=cross(normal,dx);float det=dot(dx,r1);vec3 g=sign(det)*(dh.x*r1+dh.y*r2);normal=normalize(abs(det)*normal-g);}`)
+{vec3 dx=dFdx(-vViewPosition),dy=dFdy(-vViewPosition);float h0=ht(vR);vec2 dh=vec2(dFdx(h0),dFdy(h0));float lim=length(dx)*1.2;dh=clamp(dh,-lim,lim);vec3 q1=cross(dy,normal),q2=cross(normal,dx);float det=dot(dx,q1);vec3 g=sign(det)*(dh.x*q1+dh.y*q2);normal=normalize(abs(det)*normal-g);}`)
       .replace('#include <roughnessmap_fragment>', `float roughnessFactor=roughness*(1.-${wet}*smoothstep(.45,.65,fb(vR*9.)));`)
       .replace('#include <color_fragment>', `#include <color_fragment>
 {float b=fb(vR*11.),f=fb(vR*46.);diffuseColor.rgb*=1.-${blot}*(smoothstep(.35,.72,b)*.8+(f-.5)*.9);float v=abs(n3(vR*21.+n3(vR*50.)*.9+3.)-.5),v2=abs(n3(vR*47.+n3(vR*90.)+9.)-.5);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.55,.46,.6),(smoothstep(.09,.0,v)*.75+smoothstep(.07,.0,v2)*.4)*min(1.,${vein})*.8);}`)

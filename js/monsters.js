@@ -118,7 +118,7 @@ class Hachi extends Shut {
       sp = 4.35 * S; this.heat -= dt; this.knock = true; const r = this.go(this.last.x, this.last.z, sp, dt, 1e9); this.knock = false;
       if (r === 'door') { this.state = 'knock'; this.t = 0; this.kT = 0; } else if ((r === 'there' || r === 'no') && !see) this.heat -= dt * 2; if (this.heat < 0) { this.state = 'roam'; this.goal = null; }
     } else if (this.state === 'knock') {
-      this.t += dt; this.kT -= dt; if (this.kT < 0) { this.kT = 2.6; Sound.knock(this); if (this.t > 2.4 && !this.called && d < 9) { this.called = true; g.say(pick([tr('門外是林教授的聲音：「開門，我來帶你下山。」', 'Prof. Lin\'s voice, outside: "Open up. I\'ll take you down the mountain."'), tr('門外是你媽媽的聲音：「怎麼這麼晚還不回家？」', 'Your mother\'s voice, outside: "Why aren\'t you home yet?"'), tr('門外是你自己的聲音：「開門。」', 'Your own voice, outside: "Open the door."')]), 5); } }
+      this.t += dt; this.kT -= dt; if (this.kT < 0) { this.kT = 2.6; Sound.knock(this); if (this.t > 2.4 && !this.called && d < 9) { this.called = true; g.say(pick([tr('門外是張濬敖教授的聲音：「開門，我來帶你下山。」', 'Professor Chang\'s voice, outside: "Open up. I\'ll take you down the mountain."'), tr('門外是你媽媽的聲音：「怎麼這麼晚還不回家？」', 'Your mother\'s voice, outside: "Why aren\'t you home yet?"'), tr('門外是你自己的聲音：「開門。」', 'Your own voice, outside: "Open the door."')]), 5); } }
       const [i, j] = this.tile(), open = DIRS.some(([a, b]) => { const D = this.w.doorAt.get((j + b) * W + i + a); return D && D.t > .5; }); if (this.t > 9 || (open && see)) { this.state = 'roam'; this.goal = null; this.called = false; }
     } else this.wander(sp, dt, 1e9);
     if (d < .95 && !p.hidden && this.w.los(this.x, this.z, p.x, p.z, 9)) this.kill();
@@ -172,12 +172,12 @@ class Imp extends Walker {
   animate(dt, sp = 1) { this.gait(dt, sp, 4); const k = Math.min(1, dt * 7), t = this.g.time; this.torso.rotation.x = .3; this.neck.rotation.x = -.28; this.neck.rotation.z = Math.sin(t * 1.6) * .25; this.armsTo(-.3, .14, -.4, k, .25); if (this.wave) { const { a, f } = this.arms[1]; a.rotation.x = -1.7; a.rotation.z = .2; f.rotation.x = -.9 + Math.sin(t * 5) * .5; } this.sync(dt); }
 }
 
-/* ───────── 鬼學姊：只在暗處走動，用手電筒照她兩秒就會消失 ───────── */
+/* ───────── 鬼學姐：只在暗處走動，用手電筒照她兩秒就會消失 ───────── */
 class Senior extends Walker {
   build() { this.use('senior'); this.stepV = .2; this.state = 'roam'; this.burn = 0; this.callT = 4; }
   update(dt) {
     const g = this.g, p = g.p, S = g.diff.speed, d = this.distTo(p), see = this.sees(p) && d < 17, beam = p.light && p.batt > 0 && g.lookingAt(this, 1.3, .36) && d < 15; let sp = 1.5 * S; this.moving = false;
-    if (see) this.meet(tr('學姊的聲音：「數據還沒跑完，不可以走。」用手電筒照她。', '"The data isn\'t done. You can\'t leave." Keep your flashlight on her.'));
+    if (see) this.meet(tr('江怡萱學姐的聲音：「數據還沒跑完，不可以走。」用手電筒照她。', 'Yi-hsuan\'s voice: "The data isn\'t done. You can\'t leave." Keep your flashlight on her.'));
     if (beam) { this.burn += dt; this.shiver = 1; if (this.burn > 2) { Sound.scream(this); this.burn = 0; this.spawnFar(15); this.state = 'roam'; this.calm = 16; } }
     else { this.burn = Math.max(0, this.burn - dt * .5); this.shiver = 0; this.calm = (this.calm || 0) - dt; if (see && this.calm < 0) { sp = 3.5 * S; this.state = 'chase'; this.last = { x: p.x, z: p.z }; this.heat = 6; } if (this.state === 'chase') { this.heat -= dt; const r = this.go(this.last.x, this.last.z, sp, dt, 1.6); if (this.heat < 0 || (r !== 'move' && r !== 'door' && !see)) { this.state = 'roam'; this.goal = null; } } else this.wander(sp, dt, 2.5); this.touch(.9); }
     this.callT -= dt; if (this.callT < 0) { this.callT = 6 + Math.random() * 5; Sound.whisper(this); } this.animate(dt, sp);
@@ -190,7 +190,7 @@ class Zombie extends Walker {
   build() { this.use('zombie'); this.stepV = 0; this.state = 'roam'; this.t = 0; this.hopT = 1; this.air = 0; this.callT = 5; this.armsTo(-1.55, .02, -.04, 1); }
   update(dt) {
     const g = this.g, p = g.p, S = g.diff.speed, d = this.distTo(p), sm = !g.holding && !p.hidden && d < (p.speed > 3 ? 13 : 9) && (d < 3.2 || this.w.los(this.x, this.z, p.x, p.z)); this.hopT -= dt; this.moving = false;
-    if (d < 10 && g.canSee(this, 1.5)) this.meet(tr(`是學長。他的眼睛早就爛了，靠呼吸找人。${isTouch ? '按住「憋氣」' : '按住 Q 憋氣'}。`, `It's your senior. His eyes are long gone. He hunts by breath. Hold ${isTouch ? '"Breath"' : 'Q'} to hold yours.`), 6);
+    if (d < 10 && g.canSee(this, 1.5)) this.meet(tr(`是家瑋學長。他的眼睛早就爛了，靠呼吸找人。${isTouch ? '按住「憋氣」' : '按住 Q 憋氣'}。`, `It's Chia-wei. His eyes are long gone. He hunts by breath. Hold ${isTouch ? '"Breath"' : 'Q'} to hold yours.`), 6);
     if (sm) { this.state = 'chase'; this.t = 2.2; this.last = { x: p.x, z: p.z }; } else if (this.state === 'chase') { this.t -= dt; if (this.t < 0) { this.state = 'sniff'; this.t = 4.5; Sound.sniff(this); } }
     if (g.holding && d < 4.5 && this.state === 'roam' && this.sniffed !== 1) { this.state = 'sniff'; this.t = 3.2; this.sniffed = 1; Sound.sniff(this); } if (d > 7) this.sniffed = 0;
     if (this.air <= 0 && this.hopT < 0 && this.state !== 'sniff') { this.air = .42; this.hopT = this.state === 'chase' ? .55 : 1.25; }

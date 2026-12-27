@@ -24,12 +24,13 @@ function makeRng(seed) {
 /* ───────── 貼圖(全部用程式畫) ───────── */
 const Tex = {
   canvas(w, h, f) { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); return c; },
-  wrap(c, srgb = true) { const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; if (srgb) t.encoding = THREE.sRGBEncoding; return t; },
+  wrap(c, srgb = true) { const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (srgb) t.encoding = THREE.sRGBEncoding; return t; },
   speckle(g, w, h, n, a, r) { for (let i = 0; i < n; i++) { const v = r() < .5 ? 0 : 255; g.fillStyle = `rgba(${v},${v},${v},${r() * a})`; const s = 1 + r() * 2.5; g.fillRect(r() * w, r() * h, s, s); } },
   stains(g, w, h, n, r, col = '30,24,16') { for (let i = 0; i < n; i++) { const X = r() * w, Y = r() * h, R = 20 + r() * 90, a = .05 + r() * .16; for (const x of [X - w, X, X + w]) for (const y of [Y - h, Y, Y + h]) { if (x + R < 0 || x - R > w || y + R < 0 || y - R > h) continue; const q = g.createRadialGradient(x, y, 0, x, y, R); q.addColorStop(0, `rgba(${col},${a})`); q.addColorStop(1, `rgba(${col},0)`); g.fillStyle = q; g.fillRect(x - R, y - R, R * 2, R * 2); } } },
+  canvas2(w, h, f) { return this.canvas(w * 2, h * 2, g => { g.scale(2, 2); f(g, w, h); }); },
   wall(top, low, stripe, seed) {
     const r = makeRng(seed);
-    const col = this.canvas(512, 512, (g, w, h) => {
+    const col = this.canvas2(512, 512, (g, w, h) => {
       g.fillStyle = top; g.fillRect(0, 0, w, h);
       g.fillStyle = low; g.fillRect(0, h * .6, w, h * .4);
       g.fillStyle = stripe; g.fillRect(0, h * .575, w, h * .03);
@@ -40,7 +41,7 @@ const Tex = {
       g.fillStyle = '#1b1a19'; g.fillRect(0, h * .955, w, h * .045);
     });
     const b = makeRng(seed + 1);
-    const bump = this.canvas(256, 256, (g, w, h) => {
+    const bump = this.canvas2(256, 256, (g, w, h) => {
       g.fillStyle = '#999'; g.fillRect(0, 0, w, h); this.speckle(g, w, h, 7000, .16, b); this.stains(g, w, h, 10, b, '0,0,0');
       g.fillStyle = '#111'; g.fillRect(0, 0, 3, h); g.fillRect(w / 2, 0, 2, h); g.fillRect(0, h * .3, w, 2);
       g.fillStyle = '#ddd'; g.fillRect(0, h * .575, w, h * .03); g.fillRect(0, h * .95, w, h * .05);
@@ -50,27 +51,27 @@ const Tex = {
   },
   // 各區的牆：tile 磁磚、metal 鋼板、rock 岩壁、booth 褪色木板、fence 鐵皮
   wall2(kind, seed) {
-    const r = makeRng(seed), N = 512, col = this.canvas(N, N, g => {
+    const r = makeRng(seed), N = 512, col = this.canvas2(N, N, g => {
       if (kind === 'tile') { for (let a = 0; a < 8; a++) for (let b = 0; b < 8; b++) { const v = r() * 16 | 0; g.fillStyle = b > 4 ? `rgb(${78 + v},${92 + v},${86 + v})` : `rgb(${150 + v},${150 + v},${138 + v})`; g.fillRect(a * 64, b * 64, 64, 64); if (r() < .06) { g.fillStyle = '#4b463e'; g.fillRect(a * 64 + 3, b * 64 + 3, 58, 58); } } g.fillStyle = '#2b2823'; for (let a = 0; a < 8; a++) { g.fillRect(a * 64, 0, 3, N); g.fillRect(0, a * 64, N, 3); } this.stains(g, N, N, 26, r, '46,20,10'); }
       if (kind === 'metal') { g.fillStyle = '#5b6066'; g.fillRect(0, 0, N, N); for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(${r() < .5 ? '0,0,0' : '255,255,255'},${r() * .05})`; g.fillRect(0, r() * N, N, 1); } g.fillStyle = 'rgba(0,0,0,.7)'; g.fillRect(0, 0, 5, N); g.fillRect(256, 0, 5, N); g.fillRect(0, 200, N, 5); g.fillStyle = '#a8842c'; g.fillRect(0, 300, N, 26); g.fillStyle = '#17181a'; for (let i = -1; i < 17; i++) { g.beginPath(); g.moveTo(i * 32, 326); g.lineTo(i * 32 + 16, 326); g.lineTo(i * 32 + 34, 300); g.lineTo(i * 32 + 18, 300); g.fill(); } this.stains(g, N, N, 26, r, '70,34,12'); }
-      if (kind === 'rock') { g.fillStyle = '#5d5247'; g.fillRect(0, 0, N, N); for (let i = 0; i < 260; i++) { const v = 40 + r() * 70; g.fillStyle = `rgba(${v},${v * .87},${v * .72},.5)`; g.beginPath(); const x = r() * N, y = r() * N, R = 10 + r() * 46; for (let k = 0; k < 8; k++) g.lineTo(x + Math.cos(k * .785) * R * (.6 + r() * .6), y + Math.sin(k * .785) * R * (.5 + r() * .5)); g.fill(); } for (let i = 0; i < 46; i++) { g.strokeStyle = `rgba(16,12,9,${.15 + r() * .3})`; g.lineWidth = 1 + r() * 1.6; g.beginPath(); let x = r() * N, y = r() * N; g.moveTo(x, y); for (let k = 0; k < 6; k++) g.lineTo(x += (r() - .5) * 50, y += (r() - .4) * 34); g.stroke(); } this.stains(g, N, N, 22, r, '10,14,8'); }
+      if (kind === 'rock') { g.fillStyle = '#5d5247'; g.fillRect(0, 0, N, N); for (let i = 0; i < 260; i++) { const v = 58 + r() * 40; g.fillStyle = `rgba(${v},${v * .87},${v * .74},.3)`; g.beginPath(); const x = r() * N, y = r() * N, R = 10 + r() * 46; for (let k = 0; k < 8; k++) g.lineTo(x + Math.cos(k * .785) * R * (.6 + r() * .6), y + Math.sin(k * .785) * R * (.5 + r() * .5)); g.fill(); } for (let i = 0; i < 46; i++) { g.strokeStyle = `rgba(16,12,9,${.15 + r() * .3})`; g.lineWidth = 1 + r() * 1.6; g.beginPath(); let x = r() * N, y = r() * N; g.moveTo(x, y); for (let k = 0; k < 6; k++) g.lineTo(x += (r() - .5) * 50, y += (r() - .4) * 34); g.stroke(); } this.stains(g, N, N, 22, r, '10,14,8'); }
       if (kind === 'booth') { for (let a = 0; a < 16; a++) { const v = r() * 22 | 0, c = a % 4 < 2; g.fillStyle = c ? `rgb(${134 + v},${62 + v},${50 + v})` : `rgb(${168 + v},${158 + v},${134 + v})`; g.fillRect(a * 32, 0, 32, N); g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(a * 32, 0, 2, N); } for (let i = 0; i < 260; i++) { g.fillStyle = `rgba(74,62,50,${.4 + r() * .5})`; g.fillRect(r() * N, r() * N, 3 + r() * 16, 4 + r() * 40); } this.stains(g, N, N, 26, r, '22,30,12'); g.fillStyle = 'rgba(24,34,14,.55)'; for (let i = 0; i < 60; i++) { const h = r() * 110; g.fillRect(r() * N, N - h, 8 + r() * 26, h); } }
       if (kind === 'brick') { g.fillStyle = '#24251f'; g.fillRect(0, 0, N, N); for (let b = 0; b < 16; b++) for (let a = -1; a < 8; a++) { const v = r() * 26 | 0, x = a * 64 + (b % 2) * 32, m = b > 10 ? 1 : 0; g.fillStyle = `rgb(${(86 + v) * (m ? .62 : 1)},${(80 + v) * (m ? .82 : 1)},${(66 + v) * (m ? .6 : 1)})`; g.fillRect(x + 3, b * 32 + 3, 58, 26); } this.stains(g, N, N, 40, r, '16,22,10'); for (let i = 0; i < 46; i++) { const L = 40 + r() * 230; g.fillStyle = `rgba(20,30,12,${r() * .4})`; g.fillRect(r() * N, 0, 2 + r() * 9, L); } g.fillStyle = 'rgba(14,20,8,.55)'; g.fillRect(0, 392, N, 120); g.fillStyle = 'rgba(150,150,110,.18)'; g.fillRect(0, 386, N, 6); }
       if (kind === 'fence') { for (let x = 0; x < N; x++) { const v = 92 + Math.sin(x / N * Math.PI * 32) * 22; g.fillStyle = `rgb(${v * .86},${v * .95},${v})`; g.fillRect(x, 0, 1, N); } this.stains(g, N, N, 40, r, '96,44,16'); for (let i = 0; i < 70; i++) { const L = 40 + r() * 260; g.fillStyle = `rgba(110,52,20,${r() * .4})`; g.fillRect(r() * N, 0, 2 + r() * 7, L); } }
       this.speckle(g, N, N, 5000, .06, r);
     });
-    const b = makeRng(seed + 1), bump = this.canvas(256, 256, (g, w, h) => { g.fillStyle = '#999'; g.fillRect(0, 0, w, h); this.speckle(g, w, h, 6000, .18, b); g.fillStyle = '#1a1a1a'; if (kind === 'tile') for (let a = 0; a < 8; a++) { g.fillRect(a * 32, 0, 2, h); g.fillRect(0, a * 32, w, 2); } if (kind === 'metal') { g.fillRect(0, 0, 3, h); g.fillRect(128, 0, 3, h); g.fillRect(0, 100, w, 3); g.fillStyle = '#fff'; for (let i = 0; i < 16; i++) for (const y of [92, 112, 246]) g.fillRect(6 + i * 16, y, 4, 4); } if (kind === 'booth') for (let a = 0; a < 16; a++) g.fillRect(a * 16, 0, 2, h); if (kind === 'brick') for (let b = 0; b < 16; b++) { g.fillRect(0, b * 16, w, 2); for (let a = 0; a < 9; a++) g.fillRect(a * 32 + (b % 2) * 16, b * 16, 2, 16); } if (kind === 'fence') for (let x = 0; x < w; x++) { const v = 128 + Math.sin(x / w * Math.PI * 32) * 120 | 0; g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(x, 0, 1, h); } if (kind === 'rock') { this.stains(g, w, h, 70, b, '0,0,0'); this.stains(g, w, h, 60, b, '255,255,255'); } });
+    const b = makeRng(seed + 1), bump = this.canvas2(256, 256, (g, w, h) => { g.fillStyle = '#999'; g.fillRect(0, 0, w, h); this.speckle(g, w, h, 6000, .18, b); g.fillStyle = '#1a1a1a'; if (kind === 'tile') for (let a = 0; a < 8; a++) { g.fillRect(a * 32, 0, 2, h); g.fillRect(0, a * 32, w, 2); } if (kind === 'metal') { g.fillRect(0, 0, 3, h); g.fillRect(128, 0, 3, h); g.fillRect(0, 100, w, 3); g.fillStyle = '#fff'; for (let i = 0; i < 16; i++) for (const y of [92, 112, 246]) g.fillRect(6 + i * 16, y, 4, 4); } if (kind === 'booth') for (let a = 0; a < 16; a++) g.fillRect(a * 16, 0, 2, h); if (kind === 'brick') for (let b = 0; b < 16; b++) { g.fillRect(0, b * 16, w, 2); for (let a = 0; a < 9; a++) g.fillRect(a * 32 + (b % 2) * 16, b * 16, 2, 16); } if (kind === 'fence') for (let x = 0; x < w; x++) { const v = 128 + Math.sin(x / w * Math.PI * 32) * 120 | 0; g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(x, 0, 1, h); } if (kind === 'rock') { this.stains(g, w, h, 70, b, '0,0,0'); this.stains(g, w, h, 60, b, '255,255,255'); } });
     return [this.wrap(col), this.wrap(bump, false)];
   },
   floor(base, seed) {
     const r = makeRng(seed);
-    const col = this.canvas(512, 512, (g, w, h) => {
+    const col = this.canvas2(512, 512, (g, w, h) => {
       for (let a = 0; a < 4; a++) for (let b = 0; b < 4; b++) { g.fillStyle = base; g.fillRect(a * 128, b * 128, 128, 128); g.fillStyle = `rgba(${r() < .5 ? '0,0,0' : '255,255,255'},${r() * .09})`; g.fillRect(a * 128, b * 128, 128, 128); }
       this.stains(g, w, h, 24, r); this.speckle(g, w, h, 6000, .07, r);
       g.strokeStyle = 'rgba(255,255,255,.05)'; for (let i = 0; i < 40; i++) { g.beginPath(); const x = r() * w, y = r() * h; g.moveTo(x, y); g.lineTo(x + (r() - .5) * 120, y + (r() - .5) * 120); g.stroke(); }
       g.fillStyle = 'rgba(0,0,0,.6)'; for (let a = 0; a < 4; a++) { g.fillRect(a * 128, 0, 2, h); g.fillRect(0, a * 128, w, 2); }
     });
-    const bump = this.canvas(256, 256, (g, w, h) => { g.fillStyle = '#aaa'; g.fillRect(0, 0, w, h); this.speckle(g, w, h, 5000, .1, r); g.fillStyle = '#222'; for (let a = 0; a < 4; a++) { g.fillRect(a * 64, 0, 2, h); g.fillRect(0, a * 64, w, 2); } });
+    const bump = this.canvas2(256, 256, (g, w, h) => { g.fillStyle = '#aaa'; g.fillRect(0, 0, w, h); this.speckle(g, w, h, 5000, .1, r); g.fillStyle = '#222'; for (let a = 0; a < 4; a++) { g.fillRect(a * 64, 0, 2, h); g.fillRect(0, a * 64, w, 2); } });
     return [this.wrap(col), this.wrap(bump, false)];
   },
   grime(seed, base = '#fff', lines = 22) { const r = makeRng(seed); return this.wrap(this.canvas(256, 256, (g, w, h) => { g.fillStyle = base; g.fillRect(0, 0, w, h); this.stains(g, w, h, 26, r); this.speckle(g, w, h, 4500, .12, r); for (let i = 0; i < lines; i++) { g.fillStyle = `rgba(0,0,0,${r() * .3})`; g.fillRect(r() * w, r() * h, 1 + r() * 26, 1); } })); },
@@ -89,22 +90,41 @@ function part(geo, mat, x = 0, y = 0, z = 0, sx = 1, sy = 1, sz = 1) { const m =
 
 /* ───────── 會吃烘焙光的材質 ───────── */
 // 靜態物件:每個頂點存三種光(穩定燈、閃爍燈、紅色緊急燈),用 uniform 控制開關
-function bakedMat(opts, u) {
-  const m = new THREE.MeshStandardMaterial(Object.assign({ vertexColors: true, roughness: .8, metalness: .05 }, opts));
+const envOf = () => typeof Gfx !== 'undefined' && Gfx.envTex ? { envMap: Gfx.envTex } : {};
+function bakedMat(opts, u, wet = 0, amp = .0022, peel = 0) {
+  const m = new THREE.MeshStandardMaterial(Object.assign({ vertexColors: true, roughness: .8, metalness: .05 }, envOf(), opts)); m.extensions = { derivatives: true };
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, u);
-    s.vertexShader = 'attribute vec3 aS;attribute vec3 aF;attribute float aE;uniform float uS,uF,uE;varying vec3 vB;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvB=aS*uS+aF*uF+vec3(1.0,.07,.04)*aE*uE;');
-    s.fragmentShader = 'varying vec3 vB;\n' + s.fragmentShader.replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.indirectDiffuse+=diffuseColor.rgb*vB;');
+    s.vertexShader = 'attribute vec3 aS;attribute vec3 aF;attribute float aE;uniform float uS,uF,uE;varying vec3 vB,vW,vN;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvW=position;vN=normal;vB=aS*uS+aF*uF+vec3(1.0,.07,.04)*aE*uE;');
+    // 近看的細節：凹凸、污漬、粗糙度變化與地面積水
+    s.fragmentShader = `varying vec3 vB,vW,vN;float gPud;${GLSL_NOISE}
+float pl(vec3 p){if(abs(vN.y)>.5)return 0.;vec2 a=abs(vN.x)>.6?p.zy:p.xy;float n=vn(a*1.15+3.)*.5+vn(a*3.1)*.28+vn(a*9.)*.15+vn(a*27.)*.07,t=mix(.6,.68,smoothstep(.2,1.7,a.y))+smoothstep(1.9,2.5,a.y)*-.04;return smoothstep(t,t+.012,n)*${peel.toFixed(2)};}
+float mh(vec3 p){vec3 n=abs(vN);vec2 a=n.y>.6?p.xz:n.x>.6?p.zy:p.xy;return vn(a*7.)*.5+vn(a*23.)*.3+vn(a*71.)*.2;}
+` + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+gPud=${wet.toFixed(2)}>0.&&vN.y>.9?puddle(vW.xz,${wet.toFixed(2)}):0.;{vec3 n=abs(vN);vec2 a=n.y>.6?vW.xz:n.x>.6?vW.zy:vW.xy;float g=vn(a*.9)*.5+vn(a*3.7)*.3+vn(a*13.)*.2;diffuseColor.rgb*=.7+.6*g;if(n.y<.5){float d=vn(vec2(a.x*9.,a.y*.6))*vn(vec2(a.x*2.3,3.));diffuseColor.rgb*=1.-.55*smoothstep(.3,.62,d);diffuseColor.rgb*=mix(vec3(.5,.46,.4),vec3(1.),smoothstep(0.,.55,vW.y+g*.35-.12));}diffuseColor.rgb*=1.-.5*gPud;}
+${peel ? 'float gPl=pl(vW);{vec2 a=abs(vN.x)>.6?vW.zy:vW.xy;float q=vn(a*31.)*.5+vn(a*11.)*.5;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.165,.15,.13)*(.55+.9*q),gPl);}' : ''}`)
+      .replace('#include <roughnessmap_fragment>', `float roughnessFactor=clamp(roughness*(.55+.9*mh(vW)),.05,1.);roughnessFactor=mix(roughnessFactor,.05,gPud);`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+{vec3 dx=dFdx(-vViewPosition),dy=dFdy(-vViewPosition);float fd=1.-smoothstep(2.,9.,vViewPosition.z),h0=(mh(vW)*${amp.toFixed(4)}${peel ? '-gPl*.006' : ''})*fd*(1.-gPud);vec2 dh=vec2(dFdx(h0),dFdy(h0));float lim=length(dx)*0.8;dh=clamp(dh,-lim,lim);vec3 q1=cross(dy,normal),q2=cross(normal,dx);float det=dot(dx,q1);normal=normalize(abs(det)*normal-sign(det)*(dh.x*q1+dh.y*q2));normal=normalize(mix(normal,geometryNormal,gPud));}`)
+      .replace('#include <lights_fragment_end>', `#ifdef USE_ENVMAP
+iblIrradiance=vec3(0.);radiance*=vB*0.8;
+#endif
+#include <lights_fragment_end>
+reflectedLight.indirectDiffuse+=diffuseColor.rgb*vB;`);
   };
   return m;
 }
 // 會動的物件:整個物件共用一個環境光顏色
 function liveMat(opts, uB) {
-  const m = new THREE.MeshStandardMaterial(Object.assign({ roughness: .75 }, opts));
+  const m = new THREE.MeshStandardMaterial(Object.assign({ roughness: .75 }, envOf(), opts));
   m.uB = uB || { value: new THREE.Color(0, 0, 0) };
   m.onBeforeCompile = function (s) {
     s.uniforms.uB = m.uB;
-    s.fragmentShader = 'uniform vec3 uB;\n' + s.fragmentShader.replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.indirectDiffuse+=diffuseColor.rgb*uB*(.65+.35*normal.y);');
+    s.fragmentShader = 'uniform vec3 uB;\n' + s.fragmentShader.replace('#include <lights_fragment_end>', `#ifdef USE_ENVMAP
+iblIrradiance=vec3(0.);radiance*=uB*1.1;
+#endif
+#include <lights_fragment_end>
+reflectedLight.indirectDiffuse+=diffuseColor.rgb*uB*(.65+.35*normal.y);`);
   };
   return m;
 }
@@ -354,9 +374,9 @@ class World {
       if (rock) { this.box(k, L.x, H - .3, L.z, .015, .6, .015, '#111'); this.props[k].later(new THREE.SphereGeometry(.07, 12, 9), M4(L.x, H - .62, L.z), g ? '#ffffff' : '#6b6a64', g); this.props[k].later(new THREE.ConeGeometry(.17, .1, 14, 1, true), M4(L.x, H - .53, L.z), '#2b2a28'); continue; }
       const [w, d] = L.along ? [1.2, .3] : [.3, 1.2]; this.box(k, L.x, H - .02, L.z, w + .12, .08, d + .12, '#3c3c3a'); this.box(k, L.x, H - .045, L.z, w, .06, d, g ? '#ffffff' : '#6b6a64', g);
     }
-    const [wt, wbp] = Z.kind ? Tex.wall2(Z.kind, 11 + k) : Tex.wall(Z.w[0], Z.w[1], '#c9c5b6', 11 + k), [ft, fbp] = Tex.floor(Z.f, 31 + k), [ct, cbp] = rock ? [wt, wbp] : Tex.floor(Z.c, 51 + k), grime = Tex.grime(5 + k); this.props[k].bake(); this.glow[k].bake();
-    const A = (b, o) => { if (b.p.length) G.add(b.mesh(bakedMat(o, u))); };
-    A(wb, { map: wt, bumpMap: wbp, bumpScale: rock ? .09 : .025, roughness: Z.rg, metalness: k === VAULT ? .45 : .05 }); A(fb, { map: ft, bumpMap: fbp, bumpScale: rock ? .05 : .015, roughness: Z.rf }); A(cb, { map: ct, bumpMap: cbp, bumpScale: rock ? .09 : .02, roughness: .95 });
+    const [wt, wbp] = Z.kind ? Tex.wall2(Z.kind, 11 + k) : Tex.wall(Z.w[0], Z.w[1], '#c9c5b6', 11 + k), [ft, fbp] = rock ? Tex.wall2('rock', 91) : Tex.floor(Z.f, 31 + k), [ct, cbp] = rock ? [wt, wbp] : Tex.floor(Z.c, 51 + k), grime = Tex.grime(5 + k); this.props[k].bake(); this.glow[k].bake();
+    const A = (b, o, ...q) => { if (b.p.length) G.add(b.mesh(bakedMat(o, u, ...q))); };
+    A(wb, { map: wt, bumpMap: wbp, bumpScale: rock ? .09 : .025, roughness: Z.rg, metalness: k === VAULT ? .45 : .05 }, 0, rock ? .006 : .0022, [1, 0, 0, .35, 0, .7, 1, 1][k]); A(fb, { map: ft, bumpMap: fbp, bumpScale: rock ? .05 : .015, roughness: Z.rf }, WET[k]); A(cb, { map: ct, bumpMap: cbp, bumpScale: rock ? .09 : .02, roughness: .95 });
     if (fence.p.length) { const [a, b] = Tex.wall2('fence', 71); A(fence, { map: a, bumpMap: b, bumpScale: .04, roughness: .6, metalness: .35 }); } A(this.props[k], { map: grime, roughness: .6, metalness: .25 });
     if (this.glow[k].p.length) { const m = this.glow[k].mesh(new THREE.MeshBasicMaterial({ vertexColors: true })); m.children.forEach(q => { q.castShadow = false; }); G.add(m); }
     if (k === DRAIN) this.water(G); if (k === YARD) buildYard(this, G); if (this.seats[k]) this.pupils(k, G); this.decals(k); this.buildDoors(k); this.props[k] = new Batch(this); this.glow[k] = new Batch(this);

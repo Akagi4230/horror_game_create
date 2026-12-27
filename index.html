@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>夜間守則</title>
-<meta name="description" content="第一人稱 3D 恐怖逃脫遊戲，中英文雙語。生物所研究生被派到深山研究所，前身是廢棄高中與出過事的國家禁物保管所，沒遵守夜間守則，做實驗做到半夜。八區大地圖：教學大樓、地下標本庫、培育區、國家禁物庫、軍用坑道、地下排水道、戶外校園，以及傳說中最可怕的未開放區域。三十種怪物各有規則，包括蠟像、水鬼、人面魚、林投姐、黃色雨衣、紅衣新娘送葬隊、無頭部隊、拼接體與百鬼夜行。裡面還有活人，但是撐不到天亮。附怪物圖鑑、片頭與結局動畫、多欄位存檔、會反噬的道具與台灣彩蛋。支援鍵盤滑鼠與手機。">
+<meta name="description" content="第一人稱 3D 恐怖逃脫遊戲，中英文雙語。生物所研究生被派到深山研究所，前身是廢棄高中與出過事的國家禁物保管所，沒遵守夜間守則，做實驗做到半夜。八區大地圖：教學大樓、地下標本庫、培育區、國家禁物庫、軍用坑道、地下排水道、戶外校園，以及傳說中最可怕的未開放區域。三十二種怪物各有規則，包括蠟像、小丑、問路人、水鬼、人面魚、林投姐、黃色雨衣、紅衣新娘送葬隊、無頭部隊、拼接體與百鬼夜行。裡面還有活人，但是撐不到天亮。附怪物圖鑑、片頭與結局動畫、多欄位存檔、會反噬的道具與台灣彩蛋。支援鍵盤滑鼠與手機。">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap">
 <link rel="stylesheet" href="css/game.css">
@@ -40,7 +40,7 @@
   <section id="title" class="screen" hidden>
     <div class="col">
       <h1 aria-label="夜間守則 Night Rules"><span class="word" aria-hidden="true"><span>夜</span><span>間</span><span>守</span><span>則</span></span><em aria-hidden="true">NIGHT RULES</em></h1>
-      <p class="lead" data-en="You are a biology grad student, sent at short notice to an institute deep in the mountains. It was a high school, then a state vault for forbidden objects, until something went wrong. The rules say no experiments after eleven. It is 1:47 a.m. The front door was filled with concrete years ago. The only way out is underground.">你是生科所的研究生，臨時被派到深山裡的研究所支援計畫。這裡原本是一所高中，廢校後存放過國家禁物，出事以後才改做生物研究。守則說十一點後停止實驗，現在是凌晨一點四十七分，大門早就灌了水泥，唯一的路在地底下。</p>
+      <p class="lead" data-en="You are a biology grad student, sent at short notice to an institute deep in the mountains. It was a high school, then a state vault for forbidden objects, until something went wrong. The rules say no experiments after eleven. It is 1:47 a.m. The front door locked at eleven and will not open until six.">你是生科所的研究生，臨時被派到深山裡的研究所支援計畫。這裡原本是一所高中，廢校後存放過國家禁物，出事以後才改做生物研究。守則說十一點後停止實驗，現在是凌晨一點四十七分，大門十一點就上鎖了，要等到早上六點才會開。</p>
       <div id="menu">
         <div class="row"><button id="b-cont" class="main" hidden>繼續</button><button id="b-new" data-en="New game" class="main">開始新遊戲</button><button id="b-load" data-en="Load">讀取存檔</button><button id="b-dex" data-en="Field guide">怪物圖鑑</button></div>
         <div class="row"><div class="seg" role="group" aria-label="難度 Difficulty"><button data-d="easy" aria-pressed="false" data-en="Easy">簡單</button><button data-d="normal" aria-pressed="true" data-en="Normal">標準</button><button data-d="hard" aria-pressed="false" data-en="Hard">困難</button></div><div class="seg" role="group" aria-label="語言 Language"><button data-lang="zh" aria-pressed="false">中文</button><button data-lang="en" aria-pressed="false">English</button></div></div>
@@ -63,7 +63,7 @@
     <h2 data-en="Paused">暫停</h2>
     <div class="row"><button id="b-res" data-en="Resume" class="main">繼續遊戲</button><button id="b-save" data-en="Save">儲存進度</button><button id="b-pload" data-en="Load">讀取存檔</button><button id="b-pdex" data-en="Field guide">怪物圖鑑</button><button id="b-quit" data-en="Quit to title">回到標題</button></div>
     <p id="saveN" class="note" hidden data-en="Too dangerous to save right now, or the engine is warming up.">附近有危險，或正在熱車，現在不能存檔。</p>
-    <div class="opts"><label for="o-sens" data-en="Look sensitivity">視角靈敏度</label><input id="o-sens" type="range" min=".3" max="2.5" step=".05"><label for="o-vol" data-en="Volume">音量</label><input id="o-vol" type="range" min="0" max="1" step=".02"><label for="o-bright" data-en="Brightness">亮度</label><input id="o-bright" type="range" min=".6" max="2.2" step=".05"></div>
+    <div class="opts"><label for="o-sens" data-en="Look sensitivity">視角靈敏度</label><input id="o-sens" type="range" min=".3" max="2.5" step=".05"><label for="o-vol" data-en="Volume">音量</label><input id="o-vol" type="range" min="0" max="1" step=".02"><label for="o-bright" data-en="Brightness">亮度</label><input id="o-bright" type="range" min=".6" max="2.2" step=".05"><span data-en="Graphics">畫質</span><div class="seg" id="o-gfx"><button data-en="Low">低</button><button data-en="Medium">中</button><button data-en="High">高</button></div></div>
     <div class="seg" role="group" aria-label="語言 Language"><button data-lang="zh" aria-pressed="false">中文</button><button data-lang="en" aria-pressed="false">English</button></div>
     <h3 data-en="Documents found">已找到的文件</h3><p id="noDocs" data-en="No documents yet.">還沒有找到文件。</p><div id="docs"></div>
   </div></section>
@@ -72,6 +72,7 @@
 </main>
 <script src="lib/three.min.js"></script>
 <script src="js/i18n.js"></script>
+<script src="js/gfx.js"></script>
 <script src="js/world.js"></script>
 <script src="js/sculpt.js"></script>
 <script src="js/looks.js"></script>

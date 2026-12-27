@@ -98,12 +98,59 @@ class Upper extends Asker {
   build() { this.use('upper'); this.stepV = 0; this.cool = 8; }
   update(dt) {
     this.moving = false; const g = this.g, r = this.approach(dt, 1.3, 2.4);
-    if (r === 'ask') { this.met = true; g.markDex('upper', 1); g.ask(tr('一個戴眼鏡的學長：「你也還沒走？我知道路，我帶你下山。」', 'A senior in glasses: "Still here too? I know the way. I\'ll take you down the mountain."'), [[tr('太好了，一起走', 'Great, let\'s go together'), 0], [tr('學長，你的腳呢？', 'Where are your feet?'), 1], [tr('我還要把數據跑完', 'I need to finish my data first'), 2]], 9, v => {
+    if (r === 'ask') { this.met = true; g.markDex('upper', 1); g.ask(tr('一個戴眼鏡的學長：「我叫曾嘉豪。你也還沒走？我知道路，我帶你下山。」', 'A senior in glasses: "I\'m Tseng Chia-hao. Still here too? I know the way. I\'ll take you down the mountain."'), [[tr('太好了，一起走', 'Great, let\'s go together'), 0], [tr('學長，你的腳呢？', 'Where are your feet?'), 1], [tr('我還要把數據跑完', 'I need to finish my data first'), 2]], 9, v => {
       if (v === 1) { Sound.whisper(this); g.markDex('upper', 2); g.say(tr('他低頭看了很久。「原來……我沒有下山。」他淡掉了。', 'He looks down for a long time. "So... I never made it down." He fades away.'), 6); this.cool = 90; this.spawnFar(18); }
       else if (v === 2) { g.say(tr('「那我陪你做。」他站在你背後，燈一盞一盞暗掉。', '"Then I\'ll keep you company." He stands behind you. The lights go out one by one.'), 5); g.blackout(7); this.cool = 22; } else { g.say(tr('他笑了，嘴角沒有停在該停的地方。', 'He smiles, and the corners of his mouth do not stop where they should.'), 4); this.rageUp(); } }); }
     this.animate(dt, this.mad ? 5 : 1.6);
   }
   animate(dt, sp = 1) { this.gait(dt, sp, 2); this.body.position.y = .07 + Math.sin(this.g.time * 1.4) * .025; this.body.rotation.z = 0; const k = Math.min(1, dt * 5); this.torso.rotation.x = this.mad ? .3 : .04; this.neck.rotation.set(this.mad ? -.25 : .06, 0, this.mad ? Math.sin(this.g.time * 23) * .2 : .05); this.armsTo(this.mad ? -1.5 : -.1, .07, this.mad ? -.2 : -.3, k, .04); this.sync(dt); }
+}
+
+/* ───────── 問路人：送貨的司機，一直在找出口。指路給他，他會走回來找你 ───────── */
+class Lost extends Asker {
+  build() { this.use('lost'); this.stepV = .5; this.cool = 6; this.back = 0; this.mt = 4; }
+  spawnFar(f) { super.spawnFar(f); this.back = 0; }
+  update(dt) {
+    this.moving = false; const g = this.g, p = g.p;
+    if (this.back > 0) { // 照你指的方向走一趟，再從你背後回來
+      this.x = -99; this.back -= dt; if (this.back <= 0) { const s = this.behind(); if (!s) { this.back = 1; } else { this.x = s.x; this.z = s.z; this.dir = Math.atan2(p.x - s.x, p.z - s.z); g.say(tr('背後有人小聲說：「你指的那邊沒有路。」', 'Someone behind you says quietly: "There was no road where you pointed."'), 5); this.rageUp(); this.windup = 1.9; } } this.sync(dt); return;
+    }
+    const r = this.approach(dt, 1.25, 2.5); if (!this.mad && (this.mt -= dt) < 0) { this.mt = 7 + Math.random() * 6; if (this.distTo(p) < 14) Sound.mumble(this); }
+    if (r === 'ask') { this.met = true; g.markDex('lost', 1); const o = [[tr('往那邊走就到了', 'It\'s that way'), 0], [tr('我也在找路', 'I\'m looking for it too'), 1]]; if (g.docs.includes('plan')) o.splice(1, 0, [tr('拿地圖給他看', 'Show him the map'), 2]);
+      g.ask(tr('一個戴鴨舌帽的男人：「不好意思，請問出口怎麼走？我貨卸完就找不到路了。」', 'A man in a flat cap: "Sorry to bother you. Which way is the exit? I unloaded the truck and now I can\'t find my way back."'), o, 9, v => {
+        if (v === 1) { g.markDex('lost', 2); g.say(tr('他點點頭：「這樣啊。那你也辛苦了。」他往另一頭走掉了。', 'He nods. "I see. Good luck to you too, then." He walks off the other way.'), 5); this.cool = 90; this.goal = this.randomGoal(14, p); }
+        else if (v === 2) { const J = zoneTop(this.zone); for (let j = J; j < J + ZI; j++) for (let i = 0; i < W; i++) g.seen[j * W + i] = 0; g.fx.flick = 3; g.say(tr('他看了很久很久。等他把地圖還給你，你已經認不得自己在哪裡了。', 'He studies it for a very long time. When he hands it back, you no longer know where you are.'), 6); this.cool = 90; this.goal = this.randomGoal(14, p); }
+        else if (v !== 0) { g.say(tr('他等不到你的回答，自己挑了一個方向走了。', 'You give no answer. He picks a direction himself and goes.'), 5); this.cool = 25; this.goal = this.randomGoal(14, p); }
+        else { g.say(tr('「謝謝你啊。」他照著你指的方向走過去，腳步聲越來越遠。', '"Thank you kindly." He sets off the way you pointed. The footsteps fade.'), 5); this.back = 11; } }); }
+    this.animate(dt, this.mad ? 5 : 1.5);
+  }
+  behind() { const p = this.g.p, L = []; for (const r of [4.5, 3.6, 5.4]) for (const b of [0, .4, -.4, .8, -.8, 1.3, -1.3]) { const x = p.x + Math.sin(p.yaw + b) * r, z = p.z + Math.cos(p.yaw + b) * r; if (!this.w.solidAt(x, z, .35) && this.w.los(p.x, p.z, x, z)) return { x, z }; } return L[0]; }
+  animate(dt, sp = 1) { this.gait(dt, sp, 2.5); const k = Math.min(1, dt * 5), t = this.g.time; this.torso.rotation.x = this.mad ? .32 : .1; this.neck.rotation.set(this.mad ? -.3 : .12, this.mad ? 0 : Math.sin(t * .7) * .5, this.mad ? Math.sin(t * 27) * .16 : 0); this.armsTo(this.mad ? -1.5 : -.35, .08, this.mad ? -.3 : -.9, k, this.mad ? .35 : .08); this.sync(dt); }
+}
+
+/* ───────── 小丑：表演開始就要看到最後，看他鞠躬 ───────── */
+class Clown extends Asker {
+  build() { this.use('clown'); this.stepV = .8; this.cool = 5; this.show = 0; this.away = 0; this.bow = 0; this.jt = 0; this.box = 0; }
+  spawnFar(f) { super.spawnFar(f); this.show = this.bow = 0; }
+  update(dt) {
+    this.moving = false; const g = this.g, p = g.p, d = this.distTo(p); let sp = 1.4;
+    if (this.mad) { this.show = 0; sp = 5.2; this.approach(dt, 1.4, 0); if ((this.box -= dt) < 0) { this.box = 1.1; Sound.musicBox(this, 2.1); } }
+    else if (this.bow > 0) { this.bow -= dt; if (this.bow <= 0) { this.cool = 80; this.goal = this.randomGoal(16, p); } }
+    else if (this.show) {
+      this.face(Math.atan2(p.x - this.x, p.z - this.z), dt * 5); if ((this.box -= dt) < 0) { this.box = 3.2; Sound.musicBox(this, 1); }
+      const see = !p.hidden && g.canSee(this, 1.5); if (see) { this.show += dt; this.away = Math.max(0, this.away - dt * .5); } else this.away += dt * g.diff.gaze;
+      if (this.away > 1.1 && !this.warned) { this.warned = true; g.say(tr('音樂走音了。「你沒有在看。」', 'The tune slips off key. "You are not watching."'), 3); Sound.giggle(this); }
+      if (this.away > 2.6 || d > 17) { g.say(tr('「節目還沒結束。」', '"The show isn\'t over."'), 4); this.warned = false; this.rageUp(); this.madT = 13; }
+      else if (this.show > 9) { this.show = 0; this.warned = false; this.bow = 3; Sound.applause(this); g.markDex('clown', 2); const k = pick(['batt', 'coin', 'candy', 'glow']); g.later(1.2, () => { if (this.g === g && g.state === 'play') { g.gain(k); g.say(tr('他深深一鞠躬。黑暗裡有很多人在拍手。他送你一樣小東西。', 'He takes a deep bow. In the dark, a great many people applaud. He hands you a small present.'), 6); } }); }
+    } else { const r = this.approach(dt, 1.4, 5.5); if ((this.box -= dt) < 0) { this.box = 9; if (d < 20) Sound.musicBox(this, .8); }
+      if (r === 'ask') { this.met = true; g.markDex('clown', 1); this.show = .01; this.away = 0; this.box = 0; Sound.sting(); g.say(tr('音樂盒響了，他開始丟球。看著他，看到他鞠躬為止。', 'The music box starts and he begins to juggle. Keep watching until he bows.'), 6); } }
+    this.animate(dt, sp);
+  }
+  animate(dt, sp = 1) {
+    this.gait(dt, sp, 2.7); const k = Math.min(1, dt * 7), t = this.g.time, on = this.show > 0; this.face2(this.mad); this.torso.rotation.x = lerp(this.torso.rotation.x, this.bow > .4 ? 1.25 : this.mad ? .3 : 0, k); this.neck.rotation.set(this.mad ? -.25 : .05, 0, on ? Math.sin(t * 2.1) * .3 : this.mad ? Math.sin(t * 25) * .2 : .22);
+    if (on) { this.jt += dt; this.arms.forEach(({ a, f, s }) => { a.rotation.x = lerp(a.rotation.x, -.55, k); a.rotation.z = lerp(a.rotation.z, s * .12, k); f.rotation.x = -1 - Math.max(0, Math.sin(this.jt * 6 + (s > 0 ? 0 : 3.1))) * .5; }); } else this.armsTo(this.bow > .4 ? -.2 : this.mad ? -1.7 : -.12, this.bow > .4 ? .9 : .1, this.mad ? -.4 : -.2, k, this.mad ? .4 : .2);
+    this.h.balls.forEach((b, i) => { const u = (this.jt * .95 + i / 3) % 1, a = u * 2 % 1, r = u < .5 ? 1 : -1; b.visible = on; b.position.set(r * (.24 - a * .48), 1.12 + Math.sin(a * Math.PI) * .72, .42); }); this.sync(dt);
+  }
 }
 
 /* ───────── 一列隊伍共用：後面的人沿著前面的足跡走 ───────── */
