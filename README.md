@@ -16,6 +16,7 @@ A first-person 3D horror escape game that runs in the browser, on desktop and mo
 
 | | |
 | --- | --- |
+| ![片頭：霧嶺高中校門](docs/opening.jpg) | ![片頭：車窗](docs/opening2.jpg) |
 | ![研究棟走廊](docs/res-hall.jpg) | ![培育區](docs/lab.jpg) |
 | ![國家禁物庫](docs/vault.jpg) | ![舊軍用坑道](docs/tunnel.jpg) |
 | ![地下標本庫](docs/spec.jpg) | ![未開放區域](docs/forbidden.jpg) |
