@@ -43,7 +43,9 @@ const Game = Object.assign({
   },
 
   /* ── 流程 ── */
-  intro() { this.state = 'cut'; this.show('cut'); $('black').style.opacity = 1; Cut.start(() => this.title()); },
+  intro() { this.state = 'cut'; this.show('cut'); $('black').style.opacity = 1; Cut.start(() => { this.title(); this.dissolve(2.2); }); },
+  // 從全黑慢慢亮起來（片頭接標題、守則讀完接遊戲）
+  dissolve(s) { const b = $('black'); if (!b.animate) return; b.animate([{ opacity: 1 }, { opacity: 1, offset: .15 }, { opacity: 0 }], { duration: s * 1000, easing: 'ease-out' }); },
   title() {
     if (!this.world || this.world.seed !== 20417) this.makeWorld(20417); this.freshInv(); const w = this.world, p = this.p; w.buildZone(0); this.zone = 0; this.power = false; this.exitT = null; this.state = 'title'; const j = zoneTop(0), z = (j + .5) * T; Object.assign(p, { x: 3 * T, z, yaw: -Math.PI / 2, pitch: -.02, eye: 1.5, light: true, batt: 1, hidden: null, crouch: false }); this.outdoor(false);
     this.lagYaw = p.yaw; this.lagPitch = p.pitch; this.tN = 0; this.shake = 0; this.fade = 0; $('black').style.opacity = 0; this.menuTexts(); this.camT = 0; $('camN').textContent = 'CAM 02'; this.resize(); this.expo(); this.titlePose(); this.show('title'); w.zoneGroups.forEach((g, k) => g.visible = k === 0); w.zu[0].uS.value = .8;
@@ -60,7 +62,7 @@ const Game = Object.assign({
   },
   busy(t, f) { this.state = 'busy'; this.show('busy'); $('busyT').textContent = t; setTimeout(f, 60); },
   reset(s, fresh) {
-    const w = this.world, p = this.p, k = s.zone; this.freshInv(); Object.assign(this, { zone: k, killer: null, power: false, exitT: null, padN: '', lid: 0, shake: 0, keys: {}, crouchT: false, sayT: 0, air: 1, rollDone: false, darkT: 0, bellT: 0, caught: null, danger: 0, airLock: 0, bow: 0, rude: 0 }); $('say').textContent = ''; $('toast').hidden = true;
+    const w = this.world, p = this.p, k = s.zone; this.freshInv(); Object.assign(this, { zone: k, killer: null, power: false, exitT: null, padN: '', lid: 0, shake: 0, keys: {}, crouchT: false, sayT: 0, air: 1, rollDone: false, darkT: 0, bellT: 0, caught: null, danger: 0, airLock: 0, bow: 0, rude: 0, wakeUp: !!fresh }); $('say').textContent = ''; $('toast').hidden = true;
     Object.assign(p, { hidden: null, stam: 1, batt: 1, blink: 1, light: true, crouch: false, card: 0, speed: 0, pitch: 0, eye: 1.62, vx: 0, vz: 0, tired: false });
     if (fresh) { const q = w.start, d = q.doors[0], c = [4 + 6 * q.blocks[0][0], zoneTop(0) + 6 * q.blocks[0][1] + 3]; p.x = (c[0] + .5) * T; p.z = (c[1] + .5) * T; p.yaw = Math.atan2(-(d.x - p.x), -(d.z - p.z)); } else { this.restore(s); p.x = s.x; p.z = s.z; p.yaw = s.yaw; }
     if (k === FORB) this.dressZone(YARD); this.dressZone(k); this.warm(WARM[k]); this.lagYaw = p.yaw; this.lagPitch = 0; this.state = 'play'; this.resize(); this.expo(); this.show(null); this.arrive(k); w.collide(p, .3); this.fade = 1;
@@ -152,7 +154,7 @@ const Game = Object.assign({
     const need = d.lvl, power = d.gate !== 'B' || this.power, deny = !power ? tr('門沒有反應。得先讓三座發電機恢復運轉。', 'No response. All three generators must be running first.') : tr(`這扇門需要 ${need} 級門禁卡。`, `This door needs a Level ${need} keycard.`); return { t: !power ? tr('沒有電力', 'No power') : p.card >= need ? tr(`刷 ${need} 級門禁卡`, `Swipe Level ${need} card`) : tr(`需要 ${need} 級門禁卡`, `Needs a Level ${need} keycard`), use: () => { if (!power || p.card < need) { Sound.deny(); this.say(deny, 3); return; } if (d.gate) this.openGate(d); else this.gateGo(d); } };
   },
   read(id, back) { if (!back) { this.noteDoc(id); if (id === 'plan') this.later(.1, () => this.save('auto')); } $('docH').textContent = docT(id); $('docN').textContent = tr(`第 ${docNo(id)} 號`, `No. ${docNo(id)}`); $('docM').textContent = docM(id); $('docB').innerHTML = docBody(id, this.world).map(t => `<p>${t}</p>`).join(''); this.docBack = back || null; Sound.paper(); this.state = 'doc'; this.show('doc'); },
-  closeDoc() { if (this.docBack) { this.state = 'pause'; this.show('pause'); return; } this.state = 'play'; this.show(null); if (!this.locked) this.lock(); },
+  closeDoc() { if (this.docBack) { this.state = 'pause'; this.show('pause'); return; } this.state = 'play'; this.show(null); if (this.wakeUp) { this.wakeUp = false; this.lid = 1; this.closing = .55; Sound.heart(.8); } if (!this.locked) this.lock(); },
   enterHide(h) { const p = this.p; Sound.locker(h); this.noise(h.x, h.z, 4); let caught = null; for (const m of this.mobs) if (!['moth', 'doll', 'zombie', 'imp', 'longneck'].includes(m.name) && !m.fixed && this.hot(m) && m.distTo(p) < 4.5 && this.world.los(m.x, m.z, p.x, p.z)) caught = m; p.hidden = h; p.x = h.x; p.z = h.z; p.yaw = Math.atan2(-(h.fx - h.x), -(h.fz - h.z)); p.pitch = 0; p.speed = 0; this.caught = caught ? { m: caught, t: 1.3 } : null; if (caught) this.say(tr('它看見你躲進來了。', 'It saw you hide.'), 2); },
   leaveHide() { const p = this.p, h = p.hidden; p.x = h.fx; p.z = h.fz; p.hidden = null; this.caught = null; Sound.locker(h); this.noise(h.x, h.z, 4); },
   // 被魔神仔帶走：醒來時在別的地方

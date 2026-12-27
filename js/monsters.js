@@ -71,7 +71,7 @@ class Wax extends Mob {
 
 /* ───────── 會走路的人形 ───────── */
 class Walker extends Mob {
-  use(name) { const h = this.h = LOOKS[name](this.uB); this.name = name; this.root.add(h.root); this.root.scale.setScalar(1); this.body = h.root; this.legs = h.legs; this.arms = h.arms; this.torso = h.B.spine; this.neck = h.B.neck; this.head = h.B.head; this.heads = h.heads; this.ph = 0; this.amp = 0; this.stepV = .55; this.headY = (h.ty + .15) * h.root.scale.x; return h; }
+  use(name) { const h = this.h = LOOKS[name](this.uB); this.name = name; this.root.add(h.root); this.root.scale.setScalar(1); this.body = h.root; this.legs = h.legs; this.arms = h.arms; this.torso = h.B.spine; this.neck = h.B.neck; this.head = h.B.head; this.heads = h.heads; (h.heads || []).forEach(G => { if (G.fc) G.fc.mob = this; }); this.ph = 0; this.amp = 0; this.stepV = .55; this.headY = (h.ty + .15) * h.root.scale.x; return h; }
   face2(rage) { if (this.heads && this.heads.length > 1) { this.heads[0].visible = !rage; this.heads[1].visible = !!rage; } }
   /* 頭會跟著你轉；隔一陣子突然抽動；追人時不停細抖 */
   alive(dt) {

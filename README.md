@@ -2,7 +2,7 @@
 
 **[▶ 開始玩 Play now](https://akagi4230.github.io/horror_game_create/)**
 
-**[⬇ 下載 Windows 版 Download for Windows（ZIP，49 MB）](https://akagi4230.github.io/horror_game_create/download/NightRules-v11.0.0-Windows.zip)**
+**[⬇ 下載 Windows 版 Download for Windows（ZIP，66 MB）](https://akagi4230.github.io/horror_game_create/download/NightRules-v12.0.0-Windows.zip)**
 
 第一人稱 3D 恐怖逃脫遊戲，用瀏覽器就能玩，支援電腦與手機，中文／英文。
 
@@ -75,5 +75,6 @@ This game is released under [CC BY-SA 3.0](https://creativecommons.org/licenses/
 3D 使用 [three.js](https://threejs.org/) r128（MIT，見 `lib/three-LICENSE.txt`）。
 家具、道具與場景材質多數來自 [Poly Haven](https://polyhaven.com/)（CC0），完整來源見 [ASSETS.md](ASSETS.md)。Most props and surface textures come from Poly Haven (CC0). Full sources are in ASSETS.md.
 人物的基礎模型與部分衣服、頭髮、皮膚材質改自 [MakeHuman](http://www.makehumancommunity.org/)（CC0）。Base human meshes and some clothes, hair and skin textures are adapted from MakeHuman (CC0).
+臉部模型改自 [ICT-FaceKit](https://github.com/ICT-VGL/ICT-FaceKit)（MIT，Copyright © 2020 USC Institute for Creative Technologies，見 `face/ICT-FaceKit-LICENSE.txt`）。Face models are adapted from ICT-FaceKit (MIT).
 畫像與銅像取材自台灣校園怪談，與歷史人物的真實言行無關。The portrait and the statue come from Taiwanese school ghost stories and do not depict the real words or deeds of historical figures.
 故事設定在南投霧社附近，但是霧嶺、村莊與屠村事件、學校、研究所與所有人物皆為虛構，與霧社事件及任何真實部落、學校無關。The story is set near Wushe, Nantou, but Wuling, its village and the massacre, the school, the institute and all characters are fictional and not based on the Wushe Incident or any real community.

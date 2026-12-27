@@ -25,7 +25,7 @@ const HB = { tex: new Map(), geo: new Map(),
   // 身體網格只保留看得到的面（m 是每個面一個位元）
   cut(d, W) { const t = this.top('body'), m = this.arr(d.m, Uint8Array), q = this.arr(d.p, Int16Array), P = new Float32Array(q.length), sm = new Map(), mm = new Map(), Q = [], U = [], V = [], on = f => m[f >> 3] >> (f & 7) & 1, nf = t.Q.length / 4; for (let i = 0; i < q.length; i++) P[i] = q[i] / 4000; for (let f = 0; f < nf; f++) if (on(f)) for (let k = 0; k < 4; k++) mm.set(t.V[t.Q[f * 4 + k]], 0); [...mm.keys()].sort((a, b) => a - b).forEach((v, i) => mm.set(v, i)); for (let f = 0; f < nf; f++) if (on(f)) for (let k = 0; k < 4; k++) { const s = t.Q[f * 4 + k]; let i = sm.get(s); if (i == null) { sm.set(s, i = V.length); V.push(mm.get(t.V[s])); U.push(t.U[s * 2], t.U[s * 2 + 1]); } Q.push(i); } const g = this.build(t, P, Q, new Float32Array(U), V); return W ? W(g, V) : g; },
   req: new Set(), // 每個人物的貼圖併在一個檔裡，只要一次
-  ready() { return Promise.all([...this.tex.values()].map(t => t.wait).concat(window.HA0 ? HA0.ready() : [])); }
+  ready() { return Promise.all([...this.tex.values()].map(t => t.wait).concat(window.HA0 ? HA0.ready() : [], FACE.ready())); }
 };
 function HTEX(k, a, b) { const t = HB.skin(k); let n = 0; [[t.map, a], [t.h, b]].forEach(([q, u]) => { const i = new Image(); i.onload = () => { q.image = i; q.needsUpdate = true; if (++n === 2) { t.ok = true; t.done(); } }; i.src = u; }); }
 
@@ -51,12 +51,14 @@ function humHead(k, H, uB, fm) {
   out.push(part(g('teeth', d.t), skinMat(d.gm || 'teeth', uB, { rough: .22, sss: .2, bump: .4 })), part(g('tong', d.g), liveMat({ color: lin(H.tongue || '#4a1613'), roughness: .3 }, uB))); out[out.length - 1].castShadow = out[out.length - 2].castShadow = false; return out;
 }
 
+// 身體膚色跟著臉走
+const BODY_TONE = {"zhou": [1.062, 0.942, 0.787], "jia": [1.391, 1.361, 1.314], "huang": [1.225, 0.996, 0.766], "lin": [1.157, 1.217, 1.187], "police": [1.196, 1.044, 0.865], "auntie": [1.314, 1.327, 1.368], "hiker": [1.256, 1.05, 0.888], "pupa": [2.198, 2.423, 2.57], "pupb": [2.107, 2.271, 2.221]};
 /* 整個身體與衣服：依照骨架擺好的網格，掛上 15 根骨頭 */
 function humBody(key, uB, add, fm) {
   const d = HUM.body[key], O = [], W = (g, V, w) => { const b = HB.arr(w, Uint8Array), m = V.length, si = new Uint16Array(m * 4), sw = new Float32Array(m * 4); for (let q = 0; q < m; q++) { const v = V[q] * 2; si[q * 4] = b[v] & 15; si[q * 4 + 1] = b[v] >> 4; sw[q * 4] = b[v + 1] / 255; sw[q * 4 + 1] = 1 - sw[q * 4]; } g.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4)); return g; }, pos = s => { const q = HB.arr(s, Int16Array), P = new Float32Array(q.length); for (let i = 0; i < q.length; i++) P[i] = q[i] / 4000; return P; };
   const get = (k, f) => { if (!HB.geo.has(k)) HB.geo.set(k, f()); return HB.geo.get(k); };
   const bg = get('body:' + key, () => HB.cut(d, (g, V) => W(g, V, d.w)));
-  O.push(add(bg, skinMat(key + 'B', uB, Object.assign({ rough: .52 }, fm, { skin: true }))));
+  { const m = skinMat(key + 'B', uB, Object.assign({ rough: .52 }, fm, { skin: true })), t = BODY_TONE[key]; if (t) m.color.setRGB(...t); O.push(add(bg, m)); }
   d.c.forEach((c, n) => { const g = get('wear:' + key + n, () => { const t = HB.top(c.t); return W(HB.build(t, pos(c.p), t.Q, t.U, t.V), t.V, c.w); }), o = Object.assign({ rough: .9, sss: 0, skin: true, side: THREE.DoubleSide }, c.o); const m = skinMat(c.x, uB, o); if (c.a) { m.alphaTest = .5; } O.push(add(g, m)); if (c.a) { const e = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: m.map, alphaTest: .5, side: 2, skinning: true }); O[O.length - 1].customDepthMaterial = e; } }); return O;
 }
 // 額外的手臂：同一個身體的右臂，彎好姿勢後單獨取出來
@@ -76,8 +78,14 @@ function skullMap(g) {
 }
 function strandMat(o, uB) {
   const mt = hairMap(), m = liveMat({ map: mt, vertexColors: true, alphaTest: .32, side: THREE.DoubleSide, color: lin(o.color || '#15100e').multiplyScalar(1.6), roughness: o.wet ? .4 : .62 }, uB), base = m.onBeforeCompile;
-  m.onBeforeCompile = function (s) { base.call(this, s); s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', 'vec3 normal=normalize(vNormal);if(dot(normal,normalize(vViewPosition))<0.)normal=normalize(normal+normalize(vViewPosition)*.8);normal=normalize(normal+cross(normal,vec3(0.,1.,0.))*(hs-.4)*1.5);vec3 geometryNormal=normal;').replace('#include <roughnessmap_fragment>', 'float hs=texture2D(map,vUv).r;float roughnessFactor=roughness+(.5-hs)*.35;').replace('#include <normal_fragment_maps>', ''); }; { const b1 = m.onBeforeCompile; m.onBeforeCompile = function (s) { b1.call(this, s); s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.directSpecular*=.42/(1.+4.*dot(reflectedLight.directSpecular,vec3(.33)));reflectedLight.directDiffuse/=1.+3.*dot(reflectedLight.directDiffuse,vec3(.33));'); }; } m.customProgramCacheKey = () => 'strand';
+  m.onBeforeCompile = function (s) { base.call(this, s); s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', 'vec3 normal=normalize(vNormal);if(dot(normal,normalize(vViewPosition))<0.)normal=normalize(normal+normalize(vViewPosition)*.8);normal=normalize(normal+cross(normal,vec3(0.,1.,0.))*(hs-.4)*1.5);vec3 geometryNormal=normal;').replace('#include <roughnessmap_fragment>', 'float hs=texture2D(map,vUv).r;float roughnessFactor=roughness+(.5-hs)*.35;').replace('#include <normal_fragment_maps>', ''); }; { const b1 = m.onBeforeCompile; m.onBeforeCompile = function (s) { b1.call(this, s); s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.directSpecular*=.42/(1.+4.*dot(reflectedLight.directSpecular,vec3(.33)));reflectedLight.directDiffuse/=1.+3.*dot(reflectedLight.directDiffuse,vec3(.33));'); }; } { // 髮絲跟著動作慢半拍甩動，越靠髮尾越明顯
+    const b2 = m.onBeforeCompile; m.uSw = { value: new THREE.Vector4() }; m.onBeforeCompile = function (s) { b2.call(this, s); s.uniforms.uSw = m.uSw; s.vertexShader = 'uniform vec4 uSw;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n{float st=1.-uv.y;float sl=smoothstep(.02,-.12,position.y);transformed+=(uSw.xyz+vec3(sin(uSw.w*1.3+position.y*9.+position.z*14.),0.,cos(uSw.w*1.1+position.y*8.+position.x*15.))*.0035)*st*st*sl;}'); }; }
+  m.customProgramCacheKey = () => 'strand';
   return m;
+}
+function swayHair(q) {
+  const m = q.material, S0 = { p: null, o: new THREE.Vector3(), v: new THREE.Vector3(), t: 0 }, a = new THREE.Vector3(), d = new THREE.Vector3(), Q = new THREE.Quaternion(), sc = new THREE.Vector3(); if (!m.uSw) return q;
+  q.onBeforeRender = () => { const n = performance.now(), dt = Math.min(.05, (n - S0.t) / 1000); if (dt < .008) return; S0.t = n; q.matrixWorld.decompose(a, Q, sc); a.set(0, -.12, .05).applyMatrix4(q.matrixWorld); if (!S0.p || S0.p.distanceTo(a) > 1.2) { S0.p = a.clone(); S0.o.set(0, 0, 0); S0.v.set(0, 0, 0); } d.copy(a).sub(S0.p).multiplyScalar(-1.15); S0.p.copy(a); S0.o.add(d); S0.v.addScaledVector(S0.o, -95 * dt).multiplyScalar(Math.exp(-7 * dt)); S0.o.addScaledVector(S0.v, dt); if (S0.o.length() > .13) S0.o.setLength(.13); d.copy(S0.o).applyQuaternion(Q.invert()).divideScalar(sc.x || 1); m.uSw.value.set(d.x, d.y * .5, d.z, n / 1000 % 1000); }; return q;
 }
 /* o: len 長度, front 遮臉的比例, part 分線位置, n 數量, messy 亂度, bald 露頭皮, clump 結塊 */
 function strands(key, o, uB, head, sh) {
@@ -96,7 +104,7 @@ function strands(key, o, uB, head, sh) {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(Nn, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(K, 3)); g.setIndex(X); return g;
   });
   const mt = hairMap(), m = strandMat(o, uB);
-  const q = part(geo, m), g = new THREE.Group(); q.customDepthMaterial = hairDepth || (hairDepth = cutDepth(mt)); g.add(q); return g;
+  const q = part(geo, m), g = new THREE.Group(); q.customDepthMaterial = hairDepth || (hairDepth = cutDepth(mt)); swayHair(q); g.add(q); return g;
 }
 
 /* 把擺好姿勢的人物烘成不動的網格，教室裡一整班的學生用同一份 */

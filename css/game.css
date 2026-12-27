@@ -126,7 +126,7 @@ h1 em,.cutT em{display:block;font-size:.2em;font-weight:900;font-style:normal;li
 .emblem{width:132px;height:132px;color:var(--bone)}
 .mid{justify-items:center;text-align:center}.gate{display:grid;gap:20px;justify-items:center;max-width:460px}.gate .row{justify-content:center}#langB{display:grid;gap:22px;justify-items:center}#langB button{min-width:140px;font-size:18px}
 .clear{background:none}
-#cut{cursor:pointer;display:block;padding:0}#cutCap{position:absolute;left:24px;right:24px;bottom:12%;text-align:center;font-size:clamp(18px,2.6vw,26px);font-weight:700;text-shadow:0 2px 8px #000,0 0 3px #000}#cutSkip{position:absolute;right:20px;bottom:16px;font-size:14px;color:var(--dust);text-shadow:0 1px 4px #000}
+#cut{cursor:pointer;display:block;padding:0}#cutCap{position:absolute;left:24px;right:24px;bottom:12.5%;text-align:center;font-size:clamp(18px,2.6vw,26px);font-weight:700;text-shadow:0 2px 8px #000,0 0 3px #000}#cut::before,#cut::after{content:'';position:absolute;left:0;right:0;height:9.5%;background:#000;animation:bars 1.2s ease-out both}#cut::before{top:0;transform-origin:top}#cut::after{bottom:0;transform-origin:bottom}@keyframes bars{from{transform:scaleY(0)}}#cut>*{z-index:1}#cutSkip{position:absolute;right:20px;bottom:16px;font-size:14px;color:var(--dust);text-shadow:0 1px 4px #000}
 .cutL,.cutT{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:22px;text-align:center}.cutL .emblem{width:min(38vw,200px);height:min(38vw,200px)}.cutL strong{font-size:clamp(20px,3.4vw,32px);font-weight:900}
 .cutT{gap:0;font-size:clamp(76px,17vw,210px);line-height:1;font-weight:900}
 .cutL.go{animation:lg 3.6s both}@keyframes lg{0%{opacity:0}25%,72%{opacity:1}76%{opacity:.2}80%{opacity:1}84%,100%{opacity:0}}

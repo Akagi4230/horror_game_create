@@ -1,9 +1,45 @@
 # 素材來源與授權 Asset sources and licences
 
-v11 新增的外部素材全部是 CC0（公眾領域貢獻，可商用、不需署名）。以下仍列出來源，方便查證。取得日期：2026-12-27。
-All external assets added in v11 are CC0. Sources are listed for verification.
+外部素材只用 CC0 與 MIT 兩種授權，都可商用。MIT 需要保留授權文字，已經附上。取得日期：2026-12-27。
+External assets are CC0 or MIT only. The MIT licence text is included below.
 
 授權頁：<https://polyhaven.com/license>　CC0 全文：<https://creativecommons.org/publicdomain/zero/1.0/>
+
+## v12 新增：角色臉部 Faces
+
+| 素材 | 來源 | 授權 |
+| --- | --- | --- |
+| 臉部的基礎網格、身份變形與表情變形（`face/`） | ICT-FaceKit，USC Institute for Creative Technologies，https://github.com/ICT-VGL/ICT-FaceKit | MIT |
+| 皮膚貼圖的底色照片 | MakeHuman 社群，http://www.makehumancommunity.org/ | CC0 1.0 |
+| 每個角色的五官比例、皮膚、皺紋、傷痕、眼睛、頭髮與表情動作 | 本專案自製 | CC BY-SA 3.0 |
+
+沒有使用任何真人的臉部掃描或照片來做指定的角色。The faces are not modelled on any identifiable person, apart from the two historical figures who appear as a school statue and a portrait.
+
+MIT 授權全文（也放在 `face/ICT-FaceKit-LICENSE.txt`）：
+
+```
+MIT License
+
+Copyright (c) 2020 USC Institute for Creative Technologies
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
 
 ## v11 新增：Poly Haven 3D 模型 Models
 
