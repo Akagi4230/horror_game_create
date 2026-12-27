@@ -2,7 +2,7 @@
 
 **[▶ 開始玩 Play now](https://akagi4230.github.io/horror_game_create/)**
 
-**[⬇ 下載 Windows 版 Download for Windows（ZIP，49 MB）](https://github.com/Akagi4230/horror_game_create/releases/download/v11.0.0/NightRules-v11.0.0-Windows.zip)**
+**[⬇ 下載 Windows 版 Download for Windows（ZIP，49 MB）](https://akagi4230.github.io/horror_game_create/download/NightRules-v11.0.0-Windows.zip)**
 
 第一人稱 3D 恐怖逃脫遊戲，用瀏覽器就能玩，支援電腦與手機，中文／英文。
 
