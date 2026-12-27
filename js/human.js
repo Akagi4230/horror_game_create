@@ -74,6 +74,11 @@ function skullMap(g) {
   for (let q = 0; q < 6; q++) for (let e = 0; e < E; e++) for (let a = 0; a < A; a++) if (!R[e * A + a]) { let s = 0, n = 0; for (const [d, f] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) { const v = R[clamp(e + d, 0, E - 1) * A + (a + f + A) % A]; if (v) { s += v; n++; } } if (n) R[e * A + a] = s / n; }
   const f = (x, y, z) => { const X = x - C[0], Y = y - C[1], Z = z - C[2], r = Math.hypot(X, Y, Z) || 1, a = (Math.atan2(X, Z) / 6.2832 + .5) * A, e = clamp((Math.asin(clamp(Y / r, -1, 1)) / Math.PI + .5) * (E - 1), 0, E - 1.001), a0 = Math.floor(a), e0 = Math.floor(e), g1 = (i, j) => R[j * A + (i % A + A) % A]; return lerp(lerp(g1(a0, e0), g1(a0 + 1, e0), a - a0), lerp(g1(a0, e0 + 1), g1(a0 + 1, e0 + 1), a - a0), e - e0); }; return g.skull = { f, C };
 }
+function strandMat(o, uB) {
+  const mt = hairMap(), m = liveMat({ map: mt, vertexColors: true, alphaTest: .32, side: THREE.DoubleSide, color: lin(o.color || '#15100e').multiplyScalar(1.6), roughness: o.wet ? .4 : .62 }, uB), base = m.onBeforeCompile;
+  m.onBeforeCompile = function (s) { base.call(this, s); s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', 'vec3 normal=normalize(vNormal);if(dot(normal,normalize(vViewPosition))<0.)normal=normalize(normal+normalize(vViewPosition)*.8);normal=normalize(normal+cross(normal,vec3(0.,1.,0.))*(hs-.4)*1.5);vec3 geometryNormal=normal;').replace('#include <roughnessmap_fragment>', 'float hs=texture2D(map,vUv).r;float roughnessFactor=roughness+(.5-hs)*.35;').replace('#include <normal_fragment_maps>', ''); }; { const b1 = m.onBeforeCompile; m.onBeforeCompile = function (s) { b1.call(this, s); s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.directSpecular*=.42/(1.+4.*dot(reflectedLight.directSpecular,vec3(.33)));reflectedLight.directDiffuse/=1.+3.*dot(reflectedLight.directDiffuse,vec3(.33));'); }; } m.customProgramCacheKey = () => 'strand';
+  return m;
+}
 /* o: len 長度, front 遮臉的比例, part 分線位置, n 數量, messy 亂度, bald 露頭皮, clump 結塊 */
 function strands(key, o, uB, head, sh) {
   const geo = S.get('strand:' + key, () => {
@@ -90,8 +95,7 @@ function strands(key, o, uB, head, sh) {
     }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(Nn, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(K, 3)); g.setIndex(X); return g;
   });
-  const mt = hairMap(), m = liveMat({ map: mt, vertexColors: true, alphaTest: .32, side: THREE.DoubleSide, color: lin(o.color || '#15100e').multiplyScalar(1.6), roughness: o.wet ? .4 : .62 }, uB), base = m.onBeforeCompile;
-  m.onBeforeCompile = function (s) { base.call(this, s); s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', 'vec3 normal=normalize(vNormal);if(dot(normal,normalize(vViewPosition))<0.)normal=normalize(normal+normalize(vViewPosition)*.8);normal=normalize(normal+cross(normal,vec3(0.,1.,0.))*(hs-.4)*1.5);vec3 geometryNormal=normal;').replace('#include <roughnessmap_fragment>', 'float hs=texture2D(map,vUv).r;float roughnessFactor=roughness+(.5-hs)*.35;').replace('#include <normal_fragment_maps>', ''); }; { const b1 = m.onBeforeCompile; m.onBeforeCompile = function (s) { b1.call(this, s); s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.directSpecular*=.42/(1.+4.*dot(reflectedLight.directSpecular,vec3(.33)));reflectedLight.directDiffuse/=1.+3.*dot(reflectedLight.directDiffuse,vec3(.33));'); }; } m.customProgramCacheKey = () => 'strand';
+  const mt = hairMap(), m = strandMat(o, uB);
   const q = part(geo, m), g = new THREE.Group(); q.customDepthMaterial = hairDepth || (hairDepth = cutDepth(mt)); g.add(q); return g;
 }
 

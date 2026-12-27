@@ -221,7 +221,7 @@ class Instructor extends Walker {
     else if (this.phase === 'sweep' && this.t < 0) { this.phase = 'walk'; this.t = (g.rollDone ? 13 : 22) + Math.random() * 8; Sound.whistle(this); this.w.turnPupils(null); this.state = 'roam'; this.goal = null; }
     if (this.phase === 'call') { this.face(Math.atan2(p.x - this.x, p.z - this.z), dt * 3); this.state = 'call'; }
     else if (this.phase === 'sweep' && inHall) { this.state = 'chase'; this.last = { x: p.x, z: p.z }; sp = 6.3 * S; this.go(p.x, p.z, sp, dt, 2); }
-    else if (see) { this.state = 'chase'; this.heat = 5; this.last = { x: p.x, z: p.z }; sp = 4.15 * S; this.go(p.x, p.z, sp, dt, 1.4); this.meet(tr('他的帽子底下沒有眼睛，沒有皮的臉一直在笑。', 'Beneath the cap there are no eyes, only a skinless face that never stops grinning.')); }
+    else if (see) { this.state = 'chase'; this.heat = 5; this.last = { x: p.x, z: p.z }; sp = 4.15 * S; this.go(p.x, p.z, sp, dt, 1.4); this.meet(tr('他的帽子底下沒有眼睛，整張臉是一張嘴。', 'Beneath the cap there are no eyes. The whole face is a mouth.')); }
     else if (this.state === 'chase') { this.heat = (this.heat || 0) - dt; sp = 3.6 * S; const r = this.go(this.last.x, this.last.z, sp, dt, 2); if (this.heat < 0 || (r !== 'move' && r !== 'door')) { this.state = 'roam'; this.goal = null; } }
     else { if (!this.goal && Math.random() < .5) this.goal = this.randomGoal(6, p) || null; this.wander(sp, dt, 1.6); }
     this.touch(1.15); this.grT = (this.grT || 4) - dt; if (this.grT < 0) { this.grT = this.state === 'chase' ? 2 : 7; Sound.growl(this); } this.crawl = lerp(this.crawl, this.phase === 'sweep' && this.state === 'chase' ? 1 : 0, dt * 4); this.animate(dt, sp);

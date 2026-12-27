@@ -61,33 +61,5 @@ This game is released under [CC BY-SA 3.0](https://creativecommons.org/licenses/
 
 3D 使用 [three.js](https://threejs.org/) r128（MIT，見 `lib/three-LICENSE.txt`）。
 人物的基礎模型與部分衣服、頭髮、皮膚材質改自 [MakeHuman](http://www.makehumancommunity.org/)（CC0）。Base human meshes and some clothes, hair and skin textures are adapted from MakeHuman (CC0).
-怪物的身體、頭與衣服改自 Sketchfab 上以 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 分享的模型（在 Blender 裡重新綁骨架、改比例、重畫顏色並組合），這些部分維持 CC BY 4.0。The monsters are adapted from models shared on Sketchfab under CC BY 4.0 (re-rigged, reshaped, repainted and combined in Blender); those parts stay under CC BY 4.0.
-
-- [Creepy Lady Bust Statue Scan](https://sketchfab.com/3d-models/780e3b32b5554bbc90a495b246221286) by alex.toporowicz
-- [zombie Butcher](https://sketchfab.com/3d-models/c3066d1fded84c9997d5d95492710cf6) by antx
-- [Horror mask](https://sketchfab.com/3d-models/c548becf104644dd802e158848c8f6b4) by Bulat.Shakirov
-- [a set of clothes "maniac's cloak" HIGH POLY](https://sketchfab.com/3d-models/880bea7e2614458194e72acebe23f652) by DEYMAR
-- [Male Full Body Ecorche](https://sketchfab.com/3d-models/ab11ebff89224f03bd75efede1164cf6) by Diego Luján García
-- [Crawling mutated human](https://sketchfab.com/3d-models/a87532a3e89947159cc1303008c06eaf) by Elisey
-- [ZOMBIE](https://sketchfab.com/3d-models/45ab99f3bd4648b7b445898372d47510) by hask191919
-- [Village head](https://sketchfab.com/3d-models/600e821c90e74cc8ae1bb078609327f0) by Hipuff
-- [Zombie](https://sketchfab.com/3d-models/a90cff35ea3e490786ae7be0863acacd) by Izaskun_Arraiz
-- [Nosferatu](https://sketchfab.com/3d-models/c69a5ce4d6144dc6a47203817f28721c) by jau
-- [zombie](https://sketchfab.com/3d-models/c70594d211fc43ffb9a043956d82d78d) by jhon pulecio
-- [Zombie Head](https://sketchfab.com/3d-models/f9598fedee9f43ad9c8e90345aef1590) by Jonathan Baker
-- [Lady of the Asylum](https://sketchfab.com/3d-models/03c5802f43bb4fa7b7aef87ae290b9e6) by Kelo
-- [.fuse female zombie 1](https://sketchfab.com/3d-models/98415df5d3124381a46ccef5c2e02b71) by Leonardo Carvalho
-- [Scary Ghost - #3December2020 Day18](https://sketchfab.com/3d-models/317f12294b6f4fd5ba6a99153caf99e6) by LordDiego
-- [Horror Doll](https://sketchfab.com/3d-models/5c9c1294796144249021535eea25aef2) by Lukas Bobor
-- [Clothes test set](https://sketchfab.com/3d-models/bd8d71dbe5044597bce5ca25358acc62) by mahrcheen
-- [Blobb Man](https://sketchfab.com/3d-models/c65bfc754c93428b9b9aecbddaa8275e) by Robin.Mikalsen
-- [Zombie Woman](https://sketchfab.com/3d-models/4cd9c13dabcc4181b4546e976e444068) by samsikua
-- [ManThing](https://sketchfab.com/3d-models/afad51522f28489aa4ce7f50caf0cf66) by Shedmon
-- [Scary Creature](https://sketchfab.com/3d-models/b996bf84da3d49edb52202cb4fab457c) by Shedmon
-- [WW2 US Army Ranger](https://sketchfab.com/3d-models/dcbe89cd5de243af8e4677b769a831c6) by Tactical_Gamer
-- [[ENTRY] Sketchfab Texturing #ZombieChallenge](https://sketchfab.com/3d-models/6050907066cd41c7877d0b1e92ac7535) by Théo Domon
-- [Fishman](https://sketchfab.com/3d-models/8e5403aa51c94a0bb03c845882cd02a8) by w7w728115
-- [zombie monster](https://sketchfab.com/3d-models/d2f9be4f379a410f8c88745921bde6a0) by wojciechmiedziocha
-
 畫像與銅像取材自台灣校園怪談，與歷史人物的真實言行無關。The portrait and the statue come from Taiwanese school ghost stories and do not depict the real words or deeds of historical figures.
 故事設定在南投霧社附近，但是霧嶺、村莊與屠村事件、學校、研究所與所有人物皆為虛構，與霧社事件及任何真實部落、學校無關。The story is set near Wushe, Nantou, but Wuling, its village and the massacre, the school, the institute and all characters are fictional and not based on the Wushe Incident or any real community.
