@@ -103,7 +103,7 @@ class Upper extends Asker {
       else if (v === 2) { g.say(tr('「那我陪你做。」他站在你背後，燈一盞一盞暗掉。', '"Then I\'ll keep you company." He stands behind you. The lights go out one by one.'), 5); g.blackout(7); this.cool = 22; } else { g.say(tr('他笑了，嘴角沒有停在該停的地方。', 'He smiles, and the corners of his mouth do not stop where they should.'), 4); this.rageUp(); } }); }
     this.animate(dt, this.mad ? 5 : 1.6);
   }
-  animate(dt, sp = 1) { this.gait(dt, sp, 2); this.body.position.y = .07 + Math.sin(this.g.time * 1.4) * .025; this.body.rotation.z = 0; const k = Math.min(1, dt * 5); this.torso.rotation.x = this.mad ? .3 : .04; this.neck.rotation.set(this.mad ? -.25 : .06, 0, this.mad ? Math.sin(this.g.time * 23) * .2 : .05); this.armsTo(this.mad ? -1.5 : -.1, .07, this.mad ? -.2 : -.3, k, .04); this.sync(dt); }
+  animate(dt, sp = 1) { this.gait(dt, sp, 2); this.body.position.y = .07 + Math.sin(this.g.time * 1.4) * .025; this.body.rotation.z = 0; const k = Math.min(1, dt * 5); this.torso.rotation.x = this.mad ? .3 : .04; this.neck.rotation.set(this.mad ? -.25 : .06, 0, this.mad ? Math.sin(this.g.time * 23) * .2 : .3); this.armsTo(this.mad ? -1.5 : -.1, .07, this.mad ? -.2 : -.3, k, .04); this.sync(dt); }
 }
 
 /* ───────── 問路人：送貨的司機，一直在找出口。指路給他，他會走回來找你 ───────── */
@@ -125,7 +125,7 @@ class Lost extends Asker {
     this.animate(dt, this.mad ? 5 : 1.5);
   }
   behind() { const p = this.g.p, L = []; for (const r of [4.5, 3.6, 5.4]) for (const b of [0, .4, -.4, .8, -.8, 1.3, -1.3]) { const x = p.x + Math.sin(p.yaw + b) * r, z = p.z + Math.cos(p.yaw + b) * r; if (!this.w.solidAt(x, z, .35) && this.w.los(p.x, p.z, x, z)) return { x, z }; } return L[0]; }
-  animate(dt, sp = 1) { this.gait(dt, sp, 2.5); const k = Math.min(1, dt * 5), t = this.g.time; this.torso.rotation.x = this.mad ? .32 : .1; this.neck.rotation.set(this.mad ? -.3 : .12, this.mad ? 0 : Math.sin(t * .7) * .5, this.mad ? Math.sin(t * 27) * .16 : 0); this.armsTo(this.mad ? -1.5 : -.35, .08, this.mad ? -.3 : -.9, k, this.mad ? .35 : .08); this.sync(dt); }
+  animate(dt, sp = 1) { this.gait(dt, sp, 2.5); const k = Math.min(1, dt * 5), t = this.g.time; this.torso.rotation.x = this.mad ? .32 : .17; this.tilt = lerp(this.tilt || 0, Math.sin(t * .45) > 0 ? .5 : -.12, Math.min(1, dt * 14)); this.neck.rotation.set(this.mad ? -.3 : .05, this.mad ? 0 : Math.sin(t * .7) * .3, this.mad ? Math.sin(t * 27) * .16 : this.tilt); this.armsTo(this.mad ? -1.5 : -.35, .08, this.mad ? -.3 : -.9, k, this.mad ? .35 : .08); this.sync(dt); }
 }
 
 /* ───────── 小丑：表演開始就要看到最後，看他鞠躬 ───────── */
